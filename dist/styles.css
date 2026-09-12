@@ -746,8 +746,17 @@ body { background: var(--surface); }
 .brand-copy small { margin-top: 0; color: var(--muted); font-size: 11px; letter-spacing: 0; line-height: 1.15; white-space: nowrap; }
 .light-symbol .category-image { object-fit: contain; background: #fff; }
 
+/* Give the supplied category illustrations enough room to breathe and stay uncropped. */
+.category-item { min-height: 300px; grid-template-rows: 220px auto; gap: 16px; padding: 12px; }
+.category-symbol { height: 220px; border-radius: 14px; background: #fff; }
+.category-image { object-fit: contain; background: #fff; }
+.category-item > span:last-child { padding: 0 10px 10px; font-size: 16px; }
+
 @media (max-width: 720px) {
   .brand-mark-icon { width: 42px; height: 42px; flex-basis: 42px; }
   .brand-copy img.brand-wordmark { width: 76px; height: 23px; }
   .brand-copy small { font-size: 9px; }
+  .category-item { min-height: 250px; grid-template-rows: 170px auto; gap: 12px; padding: 10px; }
+  .category-symbol { height: 170px; }
+  .category-item > span:last-child { padding: 0 7px 7px; font-size: 14px; }
 }
