@@ -397,6 +397,38 @@ function init() {
   performanceSnapshot.initialLoadMs = navigation?.domContentLoadedEventEnd
     ? Math.round(navigation.domContentLoadedEventEnd)
     : 0;
+  setupLandingMotion();
+}
+
+function setupLandingMotion() {
+  const targets = [...document.querySelectorAll(
+    '#landingView .hero-copy, #landingView .hero-visual, #landingView .welcome-strip, '
+    + '#landingView .process-card, #landingView .category-item, #landingView .tracking-highlight, '
+    + '#landingView .faq-list details, #landingView .public-cta, #landingView .site-footer'
+  )];
+  if (!targets.length) return;
+
+  document.documentElement.classList.add('motion-ready');
+  targets.forEach((target, index) => {
+    target.classList.add('motion-reveal');
+    target.style.setProperty('--motion-delay', `${Math.min(index * 55, 440)}ms`);
+  });
+
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    targets.forEach((target) => target.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries, activeObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      activeObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px' });
+
+  targets.forEach((target) => observer.observe(target));
 }
 
 function handleClick(event) {
