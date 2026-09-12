@@ -627,7 +627,7 @@ function openInternalLogin(mode = 'login') {
   openModal(`
     <div class="modal-card auth-modal">
       <div class="auth-side">
-        <img class="brand-logo auth-logo" src="assets/sipfas-logo.png" alt="Logo SIPFAS" />
+        <img class="brand-logo auth-logo" src="assets/sipfas-wordmark.png" alt="Logo SIPFAS" />
         <h2>Ruang kerja untuk tim pelayanan.</h2>
         <p>Portal internal untuk memproses laporan dan memantau pekerjaan lapangan.</p>
       </div>

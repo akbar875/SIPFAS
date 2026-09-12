@@ -730,3 +730,7 @@ body { background: #b9c8b4; }
   .welcome-stamp { width: 66px; height: 66px; }
   .welcome-stamp img { width: 66px; height: 66px; }
 }
+
+/* The landing page should use the full viewport instead of floating as a narrow card. */
+body { background: var(--surface); }
+.landing-view { width: 100%; max-width: none; margin: 0; border-radius: 0; }
