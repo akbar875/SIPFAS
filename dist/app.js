@@ -24,7 +24,7 @@ const API_ERROR_CATALOG = Object.freeze({
   VALIDATION_ERROR: { status: 422, message: 'Periksa kembali data yang diisi.' },
 });
 
-const reportStepLabels = ['Data diri', 'Kategori', 'Foto', 'Lokasi', 'Deskripsi', 'Review'];
+const reportStepLabels = ['Data diri', 'Kategori', 'Foto', 'Lokasi', 'Deskripsi', 'Preview'];
 const followUpReasons = ['Belum ditangani', 'Kerusakan memburuk', 'Berbahaya', 'Mengganggu lalu lintas', 'Mengakibatkan banjir', 'Lainnya'];
 const activeOfficers = ['Dimas Saputra', 'Siti Rahma', 'Agus Salim'];
 
@@ -738,6 +738,7 @@ function initializeReportWizard() {
     const section = document.createElement('section');
     section.className = 'report-step form-grid';
     section.dataset.stepPanel = String(index + 1);
+    section.setAttribute('aria-hidden', 'true');
     fieldIndexes.forEach((fieldIndex) => section.appendChild(fields[fieldIndex]));
     return section;
   });
@@ -745,6 +746,7 @@ function initializeReportWizard() {
   const reviewStep = document.createElement('section');
   reviewStep.className = 'report-step';
   reviewStep.dataset.stepPanel = '6';
+  reviewStep.setAttribute('aria-hidden', 'true');
   reviewStep.innerHTML = '<div class="review-summary" id="reportReview"></div><p class="form-section-note">Periksa kembali data sebelum laporan dikirim.</p>';
   steps.push(reviewStep);
   grid.replaceWith(...steps);
@@ -788,7 +790,10 @@ function renderReportWizard() {
   if (!form) return;
   const currentStep = state.reportStep;
   form.querySelectorAll('[data-step-panel]').forEach((panel) => {
-    panel.hidden = Number(panel.dataset.stepPanel) !== currentStep;
+    const isActive = Number(panel.dataset.stepPanel) === currentStep;
+    panel.hidden = !isActive;
+    panel.classList.toggle('is-active', isActive);
+    panel.setAttribute('aria-hidden', String(!isActive));
   });
   form.querySelectorAll('[data-step-indicator]').forEach((indicator) => {
     const step = Number(indicator.dataset.stepIndicator);
