@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123b69" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    />
+    <title>SIPFAS — Layanan Pengaduan Fasilitas Umum Depok</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="mcp.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#mainContent">Lewati ke isi utama</a>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <section id="landingView" class="landing-view">
+      <header class="site-header container">
+        <a class="brand" href="#" data-action="go-home" aria-label="SIPFAS beranda">
+          <img src="assets/depok-logo.png" alt="Lambang Kota Depok" />
+          <span>
+            <strong>SIPFAS</strong>
+            <small>Sistem Pengaduan Fasilitas Umum</small>
+          </span>
+        </a>
+        <nav class="public-nav" aria-label="Navigasi utama">
+          <a href="#cara-kerja">Cara kerja</a>
+          <a href="#kategori">Kategori laporan</a>
+          <a href="#faq">FAQ</a>
+          <button class="text-button" data-action="open-lookup">Cek laporan</button>
+          <button class="button button-small button-primary" data-action="start-report">Buat laporan</button>
+        </nav>
+        <button class="icon-button mobile-menu-button" data-action="toggle-public-menu" aria-label="Buka menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </header>
+
+      <main id="mainContent">
+        <section class="hero container">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Layanan publik Kota Depok</p>
+            <h1>Fasilitas umum baik, kota terasa lebih dekat.</h1>
+            <p class="hero-description">
+              Laporkan kerusakan jalan, drainase, lampu, taman, dan fasilitas publik lain. Pantau prosesnya sampai selesai.
+            </p>
+            <div class="hero-actions">
+              <button class="button button-primary" data-action="start-report">
+                Buat laporan <span aria-hidden="true">↗</span>
+              </button>
+              <button class="button button-outline" data-action="open-lookup">Cek laporan</button>
+            </div>
+            <div class="hero-note">
+              <span class="note-mark">✓</span>
+              <span>Gratis, transparan, dan dapat dipantau dengan kode tracking.</span>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="hero-image-wrap">
+              <img src="assets/balai-kota.jpg" alt="Gedung Balai Kota Depok" />
+              <div class="image-overlay"></div>
+              <div class="hero-location-card">
+                <div class="location-icon">⌖</div>
+                <div>
+                  <strong>Depok bergerak</strong>
+                  <span>Memantau laporan di sekitar kita</span>
+                </div>
+              </div>
+            </div>
+            <div class="service-card">
+              <span class="service-status"><i></i>Sistem aktif</span>
+              <strong>Pelaporan publik</strong>
+              <span class="service-caption">Setiap laporan memiliki kode tracking.</span>
+              <div class="mini-progress"><span style="width: 100%"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="cara-kerja" class="process-section container">
+          <div class="section-heading">
+            <p class="eyebrow">Cara kerja</p>
+            <h2>Dari laporan menjadi perbaikan.</h2>
+            <p>Empat langkah sederhana untuk membantu pemerintah menjaga fasilitas umum.</p>
+          </div>
+          <div class="process-grid">
+            <article class="process-card">
+              <span class="process-number">01</span>
+              <div class="process-icon icon-report">✎</div>
+              <h3>Isi laporan</h3>
+              <p>Pilih kategori, tambahkan foto, lokasi, dan keterangan singkat.</p>
+            </article>
+            <article class="process-card process-card-highlight">
+              <span class="process-number">02</span>
+              <div class="process-icon icon-route">↗</div>
+              <h3>Kirim laporan</h3>
+              <p>Periksa kembali data lalu kirim laporan tanpa membuat akun.</p>
+            </article>
+            <article class="process-card">
+              <span class="process-number">03</span>
+              <div class="process-icon icon-route">⌁</div>
+              <h3>Simpan kode tracking</h3>
+              <p>Sistem memberikan kode unik setelah laporan berhasil diterima.</p>
+            </article>
+            <article class="process-card">
+              <span class="process-number">04</span>
+              <div class="process-icon icon-check">✓</div>
+              <h3>Pantau penanganan</h3>
+              <p>Gunakan kode tracking untuk melihat progres sampai selesai.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="kategori" class="category-section container">
+          <div class="section-heading row-heading">
+            <div>
+              <p class="eyebrow">Yang bisa dilaporkan</p>
+              <h2>Fasilitas di sekitar kita.</h2>
+            </div>
+            <button class="text-button text-button-arrow" data-action="start-report">Lihat semua kategori <span>→</span></button>
+          </div>
+          <div class="category-grid">
+            <div class="category-item"><span class="category-symbol road-symbol">⌁</span><span>Jalan berlubang</span></div>
+            <div class="category-item"><span class="category-symbol water-symbol">≈</span><span>Drainase tersumbat</span></div>
+            <div class="category-item"><span class="category-symbol light-symbol">✦</span><span>Lampu jalan</span></div>
+            <div class="category-item"><span class="category-symbol park-symbol">♧</span><span>Taman kota</span></div>
+            <div class="category-item"><span class="category-symbol sign-symbol">⚑</span><span>Rambu dan halte</span></div>
+            <div class="category-item"><span class="category-symbol bridge-symbol">⌒</span><span>Jembatan</span></div>
+          </div>
+        </section>
+
+        <section id="tracking" class="tracking-highlight container">
+          <div class="tracking-preview-card">
+            <div class="tracking-preview-header"><strong>LP-2026-000125</strong><span class="status-chip status-progress">Sedang ditangani</span></div>
+            <div class="tracking-timeline">
+              <div class="tracking-step complete"><span></span><div><strong>Laporan diterima</strong><small>10 Sep 2026, 10.52</small></div></div>
+              <div class="tracking-step complete"><span></span><div><strong>Laporan diverifikasi</strong><small>Kategori dan lokasi telah diperiksa.</small></div></div>
+              <div class="tracking-step active"><span></span><div><strong>Sedang ditangani</strong><small>Petugas sedang bekerja di lokasi.</small></div></div>
+              <div class="tracking-step"><span></span><div><strong>Selesai</strong><small>Menunggu hasil penanganan.</small></div></div>
+            </div>
+          </div>
+          <div class="tracking-copy">
+            <p class="eyebrow">Transparansi penanganan</p>
+            <h2>Pantau laporan seperti melacak paket.</h2>
+            <p>Setiap laporan mendapat kode tracking unik. Gunakan kode tersebut untuk melihat status, timeline, instansi yang menangani, dan hasil pekerjaan.</p>
+            <button class="button button-outline" data-action="open-lookup">Cek laporan <span>→</span></button>
+          </div>
+        </section>
+
+        <section id="faq" class="faq-section container">
+          <div class="section-heading">
+            <p class="eyebrow">Pertanyaan umum</p>
+            <h2>Informasi yang perlu diketahui.</h2>
+          </div>
+          <div class="faq-list">
+            <details><summary>Apakah harus membuat akun?</summary><p>Tidak. Masyarakat dapat membuat laporan dan memantaunya menggunakan kode tracking.</p></details>
+            <details><summary>Bagaimana jika kode tracking hilang?</summary><p>Pada mode tanpa recovery, kode yang hilang tidak dapat dipulihkan. Simpan kode di tempat yang aman setelah laporan dikirim.</p></details>
+            <details><summary>Data apa yang terlihat oleh publik?</summary><p>Halaman tracking hanya menampilkan informasi laporan yang aman. Kontak pelapor dan catatan internal tidak ditampilkan.</p></details>
+          </div>
+        </section>
+
+        <section class="public-cta container">
+          <div>
+            <p class="eyebrow">Ada yang perlu diperbaiki?</p>
+            <h2>Satu laporan yang jelas membantu pekerjaan sampai ke tempat yang tepat.</h2>
+          </div>
+          <button class="button button-light" data-action="start-report">Mulai membuat laporan <span>↗</span></button>
+        </section>
+      </main>
+
+      <footer class="site-footer container">
+        <div class="footer-brand"><img src="assets/depok-logo.png" alt="" /><span>SIPFAS Kota Depok</span></div>
+        <p>Pelayanan publik yang terbuka dan dapat dipantau.</p>
+        <div class="footer-end"><button class="text-button footer-login" data-action="open-internal-login">Login petugas</button><button class="text-button footer-login" data-action="open-privacy">Privasi data</button><span>© 2026 Pemerintah Kota Depok</span></div>
+      </footer>
+    </section>
+
+    <section id="appView" class="app-view hidden" aria-label="Aplikasi SIPFAS">
+      <header class="app-topbar">
+        <div class="app-topbar-left">
+          <button class="icon-button sidebar-toggle" data-action="toggle-sidebar" aria-label="Buka navigasi"><span></span><span></span><span></span></button>
+          <a class="app-brand" href="#" data-action="go-home" aria-label="Kembali ke halaman depan">
+            <img src="assets/depok-logo.png" alt="" />
+            <span><strong>SIPFAS</strong><small>Kota Depok</small></span>
+          </a>
+        </div>
+        <div class="app-topbar-actions">
+          <label class="role-picker">
+            <span>Mode prototype</span>
+            <select id="roleSelect" aria-label="Pilih mode tampilan">
+              <option value="admin">Admin Pemerintah</option>
+              <option value="officer">Petugas Lapangan</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </label>
+          <button class="notification-button" data-action="navigate" data-page="notifications" aria-label="Notifikasi">
+            <span class="bell-icon">♧</span><i id="notificationBadge">2</i>
+          </button>
+          <div class="user-menu">
+            <div class="avatar" id="userAvatar">RP</div>
+            <div class="user-meta"><strong id="userName">Raka Pratama</strong><span id="userRoleLabel">Masyarakat</span></div>
+            <button class="icon-button subtle" data-action="logout" aria-label="Keluar">↗</button>
+          </div>
+        </div>
+      </header>
+      <div class="app-body">
+        <aside id="sidebar" class="app-sidebar">
+          <div class="sidebar-context">
+            <span class="context-label">Ruang kerja</span>
+            <strong id="sidebarRole">Masyarakat</strong>
+          </div>
+          <nav id="appNav" class="app-nav" aria-label="Navigasi aplikasi"></nav>
+          <div class="sidebar-help">
+            <span class="help-icon">?</span>
+            <div><strong>Butuh bantuan?</strong><span>Hubungi pusat layanan</span></div>
+          </div>
+        </aside>
+        <main id="appContent" class="app-content" tabindex="-1"></main>
+      </div>
+    </section>
+
+    <div id="modalLayer" class="modal-layer hidden"></div>
+  </body>
+</html>
