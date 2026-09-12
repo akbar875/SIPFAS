@@ -653,6 +653,8 @@ body { background: #b9c8b4; }
 .category-item { min-height: 190px; display: grid; grid-template-rows: 116px auto; gap: 13px; align-content: start; padding: 10px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .72); box-shadow: 0 9px 18px rgba(46, 75, 47, .08); color: var(--navy); }
 .category-item:hover { border-color: transparent; background: white; color: var(--navy); transform: translateY(-2px); }
 .category-symbol { width: 100%; height: 116px; border-radius: 10px; }
+.category-symbol { overflow: hidden; }
+.category-image { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
 .category-symbol svg { width: 54px; height: 54px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .road-symbol { background: #f8e8a9; color: #9b7215; }
 .water-symbol { background: #dcebf0; color: #2f6d82; }
@@ -685,6 +687,7 @@ body { background: #b9c8b4; }
   .category-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .category-item { min-height: 160px; grid-template-rows: 91px auto; gap: 10px; }
   .category-symbol { height: 91px; }
+  .category-image { object-fit: cover; }
   .category-symbol svg { width: 43px; height: 43px; }
   .category-item > span:last-child { font-size: 13px; }
   .tracking-highlight { margin: 0 16px; padding-top: 62px; }
