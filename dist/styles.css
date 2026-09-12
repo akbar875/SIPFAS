@@ -692,3 +692,28 @@ body { background: #b9c8b4; }
   .public-cta { margin: 0 16px 65px; }
   .site-footer { margin: 0 16px; }
 }
+
+/* Use the supplied SIPFAS mark consistently across every product surface. */
+.brand-logo { width: 42px; height: 42px; flex: 0 0 42px; object-fit: contain; }
+.brand-logo-small { width: 34px; height: 34px; flex-basis: 34px; }
+.brand-logo-footer { width: 32px; height: 32px; flex-basis: 32px; }
+.auth-logo { width: 72px; height: 72px; margin-bottom: 38px; object-fit: contain; }
+.brand img.brand-logo { width: 42px; height: 42px; flex-basis: 42px; }
+.app-brand img.brand-logo-small { width: 34px; height: 34px; flex-basis: 34px; }
+.footer-brand img.brand-logo-footer { width: 32px; height: 32px; flex-basis: 32px; }
+.auth-side img.auth-logo { width: 72px; height: 72px; margin-bottom: 38px; }
+.welcome-stamp { border: 0; background: #fff; transform: none; overflow: hidden; }
+.welcome-stamp img { width: 72px; height: 72px; object-fit: contain; }
+
+@media (max-width: 720px) {
+  .brand-logo { width: 36px; height: 36px; flex-basis: 36px; }
+  .brand-logo-small { width: 31px; height: 31px; flex-basis: 31px; }
+  .brand-logo-footer { width: 29px; height: 29px; flex-basis: 29px; }
+  .auth-logo { width: 64px; height: 64px; margin-bottom: 34px; }
+  .brand img.brand-logo { width: 36px; height: 36px; flex-basis: 36px; }
+  .app-brand img.brand-logo-small { width: 31px; height: 31px; flex-basis: 31px; }
+  .footer-brand img.brand-logo-footer { width: 29px; height: 29px; flex-basis: 29px; }
+  .auth-side img.auth-logo { width: 64px; height: 64px; margin-bottom: 34px; }
+  .welcome-stamp { width: 66px; height: 66px; }
+  .welcome-stamp img { width: 60px; height: 60px; }
+}
