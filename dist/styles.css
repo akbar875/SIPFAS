@@ -734,3 +734,16 @@ body { background: #b9c8b4; }
 /* The landing page should use the full viewport instead of floating as a narrow card. */
 body { background: var(--surface); }
 .landing-view { width: 100%; max-width: none; margin: 0; border-radius: 0; }
+
+/* Navbar lockup: the symbol stays separate while the supplied wordmark replaces the text label. */
+.site-header .brand { gap: 12px; }
+.brand-mark-icon { width: 50px; height: 50px; flex: 0 0 50px; object-fit: contain; border-radius: 0; background: transparent; }
+.brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.brand-copy img.brand-wordmark { width: 88px; height: 27px; object-fit: cover; object-position: center; border-radius: 4px; background: #fff; }
+.brand-copy small { margin-top: 0; color: var(--muted); font-size: 11px; letter-spacing: 0; line-height: 1.15; white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .brand-mark-icon { width: 42px; height: 42px; flex-basis: 42px; }
+  .brand-copy img.brand-wordmark { width: 76px; height: 23px; }
+  .brand-copy small { font-size: 9px; }
+}
