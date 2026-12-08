@@ -1,0 +1,22 @@
+[
+  {
+    "resourceId": "resource-pilot",
+    "userId": "officer-pilot",
+    "displayName": "Ganti dengan nama petugas nyata",
+    "agencyId": "pupr",
+    "organizationalUnitId": "jalan",
+    "active": true,
+    "picEligible": true,
+    "maxConcurrentAssignments": 2,
+    "workZone": "depok",
+    "availabilityStatus": "AVAILABLE",
+    "activeAssignmentCount": 0,
+    "activeEstimatedMinutes": 0,
+    "assignmentsLast30Days": 0,
+    "picAssignmentsLast30Days": 0,
+    "lastAssignedAt": null,
+    "skills": [
+      { "skillId": "road_repair", "skillCode": "ROAD_REPAIR", "qualificationStatus": "QUALIFIED", "skillLevel": "QUALIFIED", "validFrom": "2026-01-01T00:00:00Z", "validUntil": null }
+    ]
+  }
+]

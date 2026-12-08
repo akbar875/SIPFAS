@@ -1,0 +1,16 @@
+node_modules/
+.pnpm-store/
+.tmp/
+/npm-debug.log*
+/package-lock.json.tmp
+apps/*/dist/
+apps/*/.next/
+apps/*/public/maplibre/
+packages/*/dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.tmp-*-cookies.txt
+.data/
+/infra/pilot-test.env

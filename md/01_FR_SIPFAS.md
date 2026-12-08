@@ -560,6 +560,12 @@ Satu laporan hanya dapat diberi satu rating final oleh pelapor utama, kecuali ke
 ### FR-RAT-004
 Supervisor harus dapat melihat agregasi rating tanpa mengekspos data pribadi yang tidak diperlukan.
 
+### FR-RAT-005
+Rating, komentar anonim, dan foto hasil perbaikan opsional yang mendapat persetujuan publik harus langsung tampil pada landing page setelah dikirim. Admin tetap dapat meninjau feedback setelah tayang, menyembunyikannya dari landing page, atau menampilkannya kembali. Tanpa persetujuan publik, konten individual tidak ditampilkan.
+
+### FR-RAT-006
+Pelapor dapat mengunggah satu foto kondisi setelah perbaikan saat memberikan rating. Foto bersifat opsional, terkait dengan sesi tracking pelapor, dan hanya dapat tampil apabila pelapor menyetujui publikasi.
+
 ## 22. Master Data
 
 ### FR-MST-001

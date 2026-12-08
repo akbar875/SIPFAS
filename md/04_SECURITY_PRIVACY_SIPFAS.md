@@ -203,6 +203,7 @@ Wajib:
 - image re-encode jika aman dan tersedia
 - antivirus/malware scan jika deployment mendukung
 - signed/private access untuk foto non-publik
+- foto penilaian hanya dapat diunggah dari sesi tracking pelapor dan ditayangkan secara publik setelah consent eksplisit; endpoint publik memeriksa status feedback setiap kali foto diminta agar foto yang disembunyikan admin tidak lagi dapat diakses publik
 
 Jangan menerima SVG pada flow laporan awal karena dapat membawa active content jika salah ditangani.
 

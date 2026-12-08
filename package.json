@@ -1,0 +1,51 @@
+{
+  "name": "sipfas",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "npm@10.9.2",
+  "workspaces": [
+    "packages/shared-types",
+    "packages/event-contracts",
+    "apps/identity-service",
+    "apps/media-service",
+    "apps/notification-service",
+    "apps/report-service",
+    "apps/tracking-service",
+    "apps/api-gateway",
+    "apps/admin",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "lint": "eslint apps packages",
+    "build": "npm run build --workspaces --if-present",
+    "db:migrate": "npm run build --workspace @sipfas/report-service && npm run migration:run --workspace @sipfas/report-service",
+    "security:scan": "node scripts/security-scan.mjs",
+    "test:http": "node scripts/verify-admin-http.mjs",
+    "test:load": "node scripts/verify-admin-http.mjs --load",
+    "test:postgres": "node scripts/verify-pilot-postgres.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build --workspaces --if-present && npm run typecheck --workspaces --if-present"
+  },
+  "overrides": {
+    "multer": "2.5.0",
+    "exceljs": {
+      "uuid": "^11.1.1"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.1"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.15.0",
+    "eslint": "^10.13.0",
+    "jsdom": "^29.1.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.72.0",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.11"
+  }
+}

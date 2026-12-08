@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        dockerfile: [infra/Dockerfile.api-gateway, infra/Dockerfile.frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file "${{ matrix.dockerfile }}" --tag sipfas-release-check .
+
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run security:scan
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:load
+
+  postgres-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5-alpine
+        env:
+          POSTGRES_DB: sipfas_pilot_test_ci
+          POSTGRES_USER: pilot_test
+          POSTGRES_PASSWORD: ephemeral-ci-database
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pilot_test -d sipfas_pilot_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:postgres
+        env:
+          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
+      - name: Prepare separate HTTP database
+        run: node --input-type=module -e "import pg from 'pg'; const c=new pg.Client({connectionString:process.env.TEST_DATABASE_URL}); await c.connect(); await c.query('CREATE DATABASE sipfas_pilot_test_http_ci'); await c.end();"
+        env:
+          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
+      - run: node scripts/verify-admin-http.mjs --postgres --load
+        env:
+          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_http_ci

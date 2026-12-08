@@ -1,0 +1,55 @@
+FROM node:22-alpine AS build
+
+WORKDIR /workspace
+COPY package.json package-lock.json ./
+COPY tsconfig.base.json ./
+COPY packages/shared-types/package.json packages/shared-types/package.json
+COPY packages/event-contracts/package.json packages/event-contracts/package.json
+COPY apps/identity-service/package.json apps/identity-service/package.json
+COPY apps/media-service/package.json apps/media-service/package.json
+COPY apps/notification-service/package.json apps/notification-service/package.json
+COPY apps/report-service/package.json apps/report-service/package.json
+COPY apps/tracking-service/package.json apps/tracking-service/package.json
+COPY apps/api-gateway/package.json apps/api-gateway/package.json
+COPY apps/admin/package.json apps/admin/package.json
+COPY apps/web/package.json apps/web/package.json
+
+RUN npm ci
+
+COPY packages packages
+COPY apps/identity-service apps/identity-service
+COPY apps/media-service apps/media-service
+COPY apps/notification-service apps/notification-service
+COPY apps/report-service apps/report-service
+COPY apps/tracking-service apps/tracking-service
+COPY apps/api-gateway apps/api-gateway
+
+RUN npm run build --workspace @sipfas/shared-types \
+  && npm run build --workspace @sipfas/event-contracts \
+  && npm run build --workspace @sipfas/identity-service \
+  && npm run build --workspace @sipfas/media-service \
+  && npm run build --workspace @sipfas/notification-service \
+  && npm run build --workspace @sipfas/report-service \
+  && npm run build --workspace @sipfas/tracking-service \
+  && npm run build --workspace @sipfas/api-gateway \
+  && npm prune --omit=dev
+
+FROM node:22-alpine AS runtime
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=build /workspace/package.json ./package.json
+COPY --from=build /workspace/node_modules ./node_modules
+COPY --from=build /workspace/packages ./packages
+COPY --from=build /workspace/apps/identity-service ./apps/identity-service
+COPY --from=build /workspace/apps/media-service ./apps/media-service
+COPY --from=build /workspace/apps/notification-service ./apps/notification-service
+COPY --from=build /workspace/apps/report-service ./apps/report-service
+COPY --from=build /workspace/apps/tracking-service ./apps/tracking-service
+COPY --from=build /workspace/apps/api-gateway ./apps/api-gateway
+
+USER node
+
+EXPOSE 3000
+CMD ["node", "apps/api-gateway/dist/main.js"]

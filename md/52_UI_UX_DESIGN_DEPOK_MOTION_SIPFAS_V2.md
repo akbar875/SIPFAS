@@ -446,7 +446,7 @@ Supertest
 Recommended:
 
 ```text
-pnpm
+npm
 ```
 
 ## Repository Structure
@@ -472,7 +472,7 @@ sipfas/
 │       └── ui-ux-pro-max/
 │
 ├── package.json
-└── pnpm-workspace.yaml
+└── package-lock.json
 ```
 
 Turborepo boleh digunakan jika membantu orchestration, tetapi bukan kewajiban.

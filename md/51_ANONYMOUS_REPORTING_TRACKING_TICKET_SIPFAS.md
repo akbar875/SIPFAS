@@ -413,14 +413,17 @@ Jika file bukan gambar, terlalu besar, rusak, atau tidak lolos pemeriksaan:
 
 1. Sistem tidak menggagalkan form.
 2. Sistem membuka map manual.
-3. User memilih titik sendiri.
+3. User memilih titik sendiri pada peta atau mengisi latitude dan longitude di panel koordinat yang sama.
+4. Sistem mengisi alamat melalui reverse geocoding ke kolom Alamat Lengkap yang sama; kolom tersebut tetap dapat diedit.
+5. Jika alamat otomatis tidak tersedia, user dapat mengetik alamat secara manual pada kolom tersebut.
 
 ## AF-003 GPS Tidak Akurat
 
 User dapat:
 
 - Menggeser marker.
-- Mengisi alamat.
+- Mengubah titik pada peta atau mengedit koordinat di panel yang sama.
+- Mengoreksi alamat hasil reverse geocoding pada kolom Alamat Lengkap yang sama.
 - Mengisi patokan.
 
 ## AF-004 Submit Gagal
@@ -942,18 +945,24 @@ Field:
 
 - latitude.
 - longitude.
-- address.
+- address (kolom Alamat Lengkap yang sama untuk hasil otomatis dan input manual).
 - landmark.
 
-Action:
+Perilaku:
 
-- Gunakan Lokasi Saya.
-- Pilih di Peta.
-- Geser Marker.
+- Peta menampilkan satu marker untuk titik lokasi fasilitas yang dilaporkan.
+- Tombol Gunakan Lokasi Saya meminta lokasi perangkat satu kali. Setelah izin diberikan, sistem langsung memperbarui koordinat dan marker serta mencari alamat secara otomatis; user tidak perlu menekan tombol konfirmasi lokasi kedua.
+- Reverse geocoding mengisi kolom Alamat Lengkap. User dapat mengedit atau mengganti alamat itu secara manual di kolom yang sama.
+- Memilih atau menggeser marker, serta mengubah latitude/longitude pada panel koordinat yang sama, memperbarui titik dan mencoba mengisi alamat pada kolom Alamat Lengkap yang sama.
+- Tidak ada tombol terpisah Gunakan Koordinat. Perubahan koordinat manual diterapkan saat user keluar dari kolom setelah nilai valid.
+- Detail lokasi atau patokan tetap tersedia sebagai field terpisah.
+- Lokasi perangkat hanya digunakan jika user menekan tombol dan harus dimaksudkan sebagai lokasi fasilitas yang dilaporkan.
 
 Fallback:
 
-Manual map selection.
+- Jika izin lokasi ditolak, perangkat tidak mendukung geolocation, atau permintaan melewati batas waktu, user tetap dapat menentukan lokasi lewat peta atau koordinat manual.
+- Jika reverse geocoding gagal, user tetap dapat mengetik atau mengoreksi alamat secara manual pada kolom Alamat Lengkap.
+- Jika penyedia peta gagal dimuat, form tetap mempertahankan koordinat dan alamat yang sudah ada serta menyediakan cara manual yang tersedia untuk melanjutkan.
 
 ---
 
@@ -1188,20 +1197,20 @@ UI:
 Simpan kode tracking dengan baik. Jika kode hilang, akses tracking tidak dapat dipulihkan.
 ```
 
-## Option B: Recovery Email Opsional
+## Option B: Akses kembali melalui Kontak Terdaftar
 
-Saat submit, user dapat mengisi email opsional.
+Form laporan menyimpan email dan nomor telepon pelapor. Jika ticket hilang, pelapor dapat memilih salah satu kontak tersebut pada halaman Cek Laporan.
 
-Recovery:
+Recovery langsung:
 
-1. User meminta recovery.
-2. Sistem menampilkan response generik.
-3. Jika email cocok, kirim link sekali pakai.
-4. Link memiliki expiry.
-5. User memperoleh ticket baru.
-6. Ticket lama direvoke.
+1. User memasukkan email atau nomor telepon yang dipakai saat membuat laporan.
+2. Sistem mencari laporan dengan hash kontak terdaftar dan membuka laporan yang cocok langsung pada halaman Cek Laporan.
+3. Jika satu kontak cocok dengan beberapa laporan, user memilih nomor laporan yang ingin dibuka.
+4. Sistem membuat tracking session terbatas 45 menit. Ticket lama tidak berubah.
 
-Untuk deployment nyata, Option B lebih ramah pengguna jika layanan email tersedia.
+Flow ini tidak meminta kode 6 digit atau tautan. Kontak yang cocok diperlakukan sebagai kunci akses. Siapa pun yang mengetahui email atau nomor telepon terdaftar dapat membuka detail publik laporan tersebut; form tidak menampilkan nama, email, atau nomor telepon pelapor.
+
+Pencarian dibatasi dengan rate limit. Recovery link satu kali tetap tersedia sebagai opsi delivery terpisah jika webhook email/SMS dikonfigurasi; konfigurasi delivery tidak diperlukan untuk akses langsung melalui kontak.
 
 ---
 
@@ -2175,6 +2184,8 @@ Progress utama dilihat melalui tracking page. Jika email opsional ditambahkan ke
 
 Membuat laporan tanpa login dan memantau progres menggunakan Tracking Ticket.
 
+---
+
 ## Admin Pemerintah
 
 Memverifikasi laporan, menentukan instansi, prioritas, SLA, dan petugas.
@@ -2274,3 +2285,17 @@ Anonymous reporting dianggap selesai jika:
 - Tracking IDOR test lulus.
 - Upload security test lulus.
 - Admin/Petugas/Supervisor workflow lama tetap berjalan.
+
+---
+
+# 72. Kebijakan Pemeliharaan Fitur
+
+Fitur, alur, dan perilaku website pelapor yang sudah tersedia menjadi baseline yang harus dipertahankan saat pembaruan, refactor, maupun perbaikan bug.
+
+Requirement:
+
+- Perbaikan bug harus mempertahankan fitur dan alur pengguna yang sudah ada, termasuk route, field, aksi, dan hasil yang masih berlaku.
+- Implementasi internal boleh diubah selama perilaku dan kontrak fitur yang ada tetap terjaga.
+- Fitur hanya boleh dihapus, diganti, dinonaktifkan, atau diubah alurnya atas permintaan eksplisit pengguna.
+- Jika suatu perbaikan tampak membutuhkan penghapusan atau penggantian fitur, perubahan tersebut tidak boleh dilakukan sebelum pengguna memintanya secara eksplisit.
+- Perubahan harus diperiksa terhadap alur pelaporan publik yang sudah ada agar perbaikan tidak menimbulkan regresi pada fitur lain.

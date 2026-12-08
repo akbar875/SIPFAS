@@ -1,0 +1,46 @@
+{
+  "uid": "sipfas-overview",
+  "title": "SIPFAS - Overview",
+  "tags": ["sipfas", "overview"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request rate",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(rate(sipfas_http_requests_total[5m]))", "legendFormat": "requests/s" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "HTTP 5xx ratio",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1 }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "sipfas:http_5xx_ratio:rate5m", "legendFormat": "5xx ratio" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP p95 latency",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "sipfas:http_request_duration:p95_5m", "legendFormat": "p95" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Requests in flight",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sipfas_http_requests_in_flight", "legendFormat": "in flight" }]
+    }
+  ]
+}

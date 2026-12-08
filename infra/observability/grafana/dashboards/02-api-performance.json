@@ -1,0 +1,37 @@
+{
+  "uid": "sipfas-api-performance",
+  "title": "SIPFAS - API Performance",
+  "tags": ["sipfas", "api"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Traffic by route",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (route) (rate(sipfas_http_requests_total[5m]))", "legendFormat": "{{route}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latency p95 by route",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, route) (rate(sipfas_http_request_duration_seconds_bucket[5m])))", "legendFormat": "{{route}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP status classes",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (status_code) (rate(sipfas_http_requests_total[5m]))", "legendFormat": "{{status_code}}" }]
+    }
+  ]
+}

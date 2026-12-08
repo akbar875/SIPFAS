@@ -1,0 +1,35 @@
+{
+  "uid": "sipfas-workflow-sla",
+  "title": "SIPFAS - Workflow & SLA",
+  "tags": ["sipfas", "workflow", "sla"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Workflow API events",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (event, result) (rate(sipfas_workflow_events_total[5m]))", "legendFormat": "{{event}} {{result}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Public report outcomes",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (result) (rate(sipfas_public_reports_total[5m]))", "legendFormat": "{{result}}" }]
+    },
+    {
+      "id": 3,
+      "type": "text",
+      "title": "SLA metric status",
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 9 },
+      "options": { "mode": "markdown", "content": "SLA backlog, oldest-item age, and overdue-report gauges are intentionally not synthesized while the report runtime remains in-memory. Wire them to the durable workflow projection when that runtime is activated." }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+groups:
+  - name: sipfas-recording
+    interval: 15s
+    rules:
+      - record: sipfas:http_requests:rate5m
+        expr: sum by (method, route) (rate(sipfas_http_requests_total[5m]))
+      - record: sipfas:http_5xx_ratio:rate5m
+        expr: sum(rate(sipfas_http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(sipfas_http_requests_total[5m])), 0.001)
+      - record: sipfas:http_request_duration:p95_5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(sipfas_http_request_duration_seconds_bucket[5m])))
+      - record: sipfas:media_upload_failures:ratio5m
+        expr: sum(rate(sipfas_media_uploads_total{result=~"error|rejected"}[5m])) / clamp_min(sum(rate(sipfas_media_uploads_total[5m])), 0.001)
+      - record: sipfas:tracking_recovery:rate5m
+        expr: sum by (stage, result) (rate(sipfas_tracking_recovery_requests_total[5m]))

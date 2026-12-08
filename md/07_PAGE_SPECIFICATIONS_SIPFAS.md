@@ -138,13 +138,17 @@ Route: `/app/reports/new/location`
 Komponen:
 - Peta
 - Marker
-- Gunakan lokasi saya
-- Alamat
+- Tombol Gunakan Lokasi Saya
+- Panel koordinat latitude/longitude yang dapat diedit
+- Satu kolom Alamat Lengkap untuk hasil otomatis dan input manual
 - Patokan
 
 Aksi:
-- request geolocation
-- drag marker
+- Gunakan Lokasi Saya meminta izin geolocation setelah klik; saat berhasil, koordinat dan marker langsung diperbarui dan alamat dicari otomatis tanpa tombol konfirmasi kedua.
+- Reverse geocoding mengisi kolom Alamat Lengkap yang tetap dapat diedit manual.
+- Klik/geser marker atau edit koordinat memperbarui titik yang sama dan mengisi ulang alamat secara otomatis.
+- Perubahan koordinat manual diterapkan saat keluar dari kolom setelah valid; tidak ada tombol Gunakan Koordinat terpisah.
+- Jika geolocation atau reverse geocoding gagal, user tetap dapat memilih titik dan mengisi alamat secara manual.
 - lanjut
 
 ### PAGE-CIT-005 Deskripsi Laporan
@@ -781,3 +785,11 @@ Setiap page dianggap selesai jika:
 - action server-side authorized
 - tidak mengekspos PII/secret
 - test relevan tersedia
+
+## 11. Landing Page dan Penilaian Publik
+
+- Kartu rating berizin tampil segera setelah feedback dikirim, tanpa menunggu moderasi awal.
+- Kartu anonim menampilkan rating, komentar bila diisi, kategori laporan, waktu, dan foto hasil perbaikan bila diunggah.
+- Foto unggahan bersifat opsional dan hanya dikirim untuk publikasi bila pelapor mengaktifkan consent.
+- Admin dapat menandai feedback yang sudah ditinjau atau menyembunyikan dan menampilkannya kembali setelah tayang.
+- Foto yang disembunyikan tidak tersedia melalui endpoint publik; Admin yang berwenang tetap dapat melihatnya pada daftar feedback.

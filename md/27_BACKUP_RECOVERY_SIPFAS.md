@@ -2,7 +2,7 @@
 
 ## Scope
 Backup mencakup:
-- PostgreSQL
+- PostgreSQL 17 dengan PostGIS 3.5
 - object storage
 - migration history
 - konfigurasi non-secret

@@ -28,6 +28,13 @@ Bangun sistem yang:
 
 ## Work Style
 
+### Pertahankan Fitur yang Sudah Ada
+
+- Anggap semua fitur, alur, dan perilaku yang sudah tersedia sebagai baseline yang wajib dipertahankan saat pembaruan, refactor, dan perbaikan bug.
+- Perbaikan boleh mengubah implementasi internal, tetapi jangan menghapus, mengganti, menonaktifkan, atau mengubah alur/perilaku fitur yang ada.
+- Penghapusan, penggantian, penonaktifan, atau perubahan perilaku fitur hanya boleh dilakukan jika pengguna memintanya secara eksplisit.
+- Jika solusi bug tampak memerlukan perubahan tersebut, pertahankan fitur dan minta arahan pengguna sebelum melakukan perubahan yang berdampak pada fitur.
+
 Kerjakan feature secara vertikal.
 
 Contoh:

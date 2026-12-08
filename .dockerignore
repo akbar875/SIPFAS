@@ -1,0 +1,17 @@
+.git
+node_modules
+.tmp
+.data
+infra/.env
+infra/.env.*
+infra/pilot-test.env
+infra/private
+deliverables
+md
+dist
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/*cookies.txt
+**/.env*
+**/pilot-test.env

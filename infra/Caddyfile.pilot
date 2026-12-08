@@ -1,0 +1,37 @@
+{$PILOT_DOMAIN} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Strict-Transport-Security "max-age=31536000"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		-Server
+	}
+	request_body {
+		max_size 8MB
+	}
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle /health/* {
+		respond 404
+	}
+	handle /metrics {
+		respond 404
+	}
+	redir /admin /admin/ 308
+	handle_path /admin/* {
+		root * /srv/admin
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+	handle {
+		root * /srv/public
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

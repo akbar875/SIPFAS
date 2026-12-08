@@ -1,0 +1,5 @@
+[
+  { "id": "admin-pilot", "email": "admin@example.local", "role": "ADMIN", "scope": "GLOBAL", "passwordHash": "replace-with-generated-scrypt-hash" },
+  { "id": "supervisor-pilot", "email": "supervisor@example.local", "role": "SUPERVISOR", "scope": "pupr", "passwordHash": "replace-with-generated-scrypt-hash" },
+  { "id": "officer-pilot", "email": "officer@example.local", "role": "OFFICER", "scope": "pupr", "passwordHash": "replace-with-generated-scrypt-hash" }
+]

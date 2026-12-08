@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#123b69" />
+    <meta name="description" content="Layanan Pengaduan Fasilitas Umum Kota Depok" />
+    <link rel="icon" type="image/png" href="/assets/sipfas-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('sipfas-theme');
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    </script>
+    <title>SIPFAS — Layanan Pengaduan Fasilitas Umum Depok</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

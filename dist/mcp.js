@@ -124,9 +124,12 @@
       return this.tools.find((tool) => tool.name === toolName) || null;
     }
 
-    visibleTools(actor) {
+    visibleTools(actor, options = {}) {
       if (!actor?.authenticated) return [];
-      return this.tools.filter((tool) => tool.roles.includes(actor.role) && (actor.scopes || []).includes(tool.scope));
+      const includeWriteTools = options.includeWriteTools === true;
+      return this.tools.filter((tool) => tool.roles.includes(actor.role)
+        && (actor.scopes || []).includes(tool.scope)
+        && (includeWriteTools || tool.sideEffect === 'NONE'));
     }
 
     validateInput(tool, input) {
@@ -195,12 +198,13 @@
     constructor(policy, audit) {
       this.policy = policy;
       this.audit = audit;
-      this.config = { writeToolsEnabled: false, globalEnabled: true, ...readJson(CONFIG_KEY, {}) };
+      this.config = { globalEnabled: true, ...readJson(CONFIG_KEY, {}), writeToolsEnabled: false };
       this.calls = new Map();
     }
 
-    setWriteToolsEnabled(enabled) {
-      this.config.writeToolsEnabled = Boolean(enabled);
+    setWriteToolsEnabled(_enabled) {
+      // Rollout Phase 1 PRD 53 tetap read-only sampai authorization dan security test server selesai.
+      this.config.writeToolsEnabled = false;
       writeJson(CONFIG_KEY, this.config);
     }
 

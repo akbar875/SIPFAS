@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    system: sipfas
+
+rule_files:
+  - /etc/prometheus/rules/sipfas-recording-rules.yml
+  - /etc/prometheus/rules/sipfas-alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  - job_name: sipfas-api-gateway
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api-gateway:3000

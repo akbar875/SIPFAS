@@ -1,0 +1,66 @@
+groups:
+  - name: sipfas-availability
+    interval: 15s
+    rules:
+      - alert: SipfasApiGatewayDown
+        expr: up{job="sipfas-api-gateway"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: SIPFAS API gateway tidak dapat di-scrape
+          description: Target API gateway down selama lebih dari dua menit.
+
+      - alert: SipfasRequiredDependencyUnhealthy
+        expr: sipfas_dependency_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Dependency SIPFAS aktif tidak sehat
+          description: Dependency {{ $labels.dependency }} melaporkan status unhealthy.
+
+      - alert: SipfasReadinessFailed
+        expr: sipfas_readiness_status == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Readiness SIPFAS gagal
+          description: API gateway tidak siap melayani dependency yang diwajibkan.
+
+      - alert: SipfasHttp5xxHigh
+        expr: sipfas:http_5xx_ratio:rate5m > 0.05 and sum(rate(sipfas_http_requests_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Rasio HTTP 5xx SIPFAS tinggi
+          description: Rasio 5xx lebih dari 5 persen dengan traffic aktif.
+
+      - alert: SipfasHttpLatencyHigh
+        expr: sipfas:http_request_duration:p95_5m > 1.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Latensi API SIPFAS tinggi
+          description: P95 latensi HTTP melebihi 1,5 detik selama sepuluh menit.
+
+      - alert: SipfasMediaUploadFailures
+        expr: sipfas:media_upload_failures:ratio5m > 0.10 and sum(rate(sipfas_media_uploads_total[5m])) > 0.01
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Kegagalan upload media SIPFAS meningkat
+          description: Lebih dari 10 persen upload media gagal atau ditolak.
+
+      - alert: SipfasRecoveryAbusePattern
+        expr: sum by (stage) (rate(sipfas_tracking_recovery_requests_total{result=~"rate_limited|rejected"}[5m])) > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Pola abuse pada recovery tracking
+          description: Rate penolakan atau rate limit recovery meningkat pada stage {{ $labels.stage }}.

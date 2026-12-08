@@ -1,0 +1,35 @@
+services:
+  api-gateway:
+    phase: 1
+    owns: []
+    entrypoint: /api/v1
+  identity-service:
+    phase: 1
+    owns: [users, roles, permissions, sessions, password_reset_tokens]
+  report-service:
+    phase: 1
+    owns: [reports, report_reporters, report_locations, report_status_history, categories]
+  tracking-service:
+    phase: 1
+    owns: [tracking_credentials, tracking_sessions]
+  media-service:
+    phase: 1
+    owns: [media_objects, media_links]
+  assignment-service:
+    phase: 2
+    owns: [assignments, assignment_history]
+  workflow-service:
+    phase: 2
+    owns: [workflow_actions, work_results, verifications]
+  notification-service:
+    phase: 2
+    owns: [notifications, processed_events]
+  sla-service:
+    phase: 3
+    owns: [sla_policies, report_sla, escalations]
+  audit-service:
+    phase: 3
+    owns: [audit_events, security_events]
+  analytics-service:
+    phase: 4
+    owns: [report_read_model, aggregates]

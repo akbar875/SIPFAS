@@ -1,0 +1,27 @@
+{
+  "uid": "sipfas-resource-pool",
+  "title": "SIPFAS - Resource Pool & Dynamic Crew",
+  "tags": ["sipfas", "resource", "crew"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Instrumentation status",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "options": { "mode": "markdown", "content": "Dynamic assignment endpoints are active in the API. Resource-pool size, matching duration, crew size, PIC changes, and participation gauges will be emitted after the durable assignment projection is connected. This dashboard does not display fake zero values." }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Assignment workflow API events",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (event, result) (rate(sipfas_workflow_events_total{event=~\"assignment|inspection|crew|work_submission|supervisor_review\"}[5m]))", "legendFormat": "{{event}} {{result}}" }]
+    }
+  ]
+}

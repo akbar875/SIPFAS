@@ -1,0 +1,86 @@
+services:
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api-gateway
+    environment:
+      PORT: "3000"
+      SIPFAS_ENVIRONMENT: ${SIPFAS_ENVIRONMENT:-development}
+      BUILD_VERSION: ${BUILD_VERSION:-0.1.0}
+      BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+      TRACKING_TOKEN_HMAC_SECRET: ${TRACKING_TOKEN_HMAC_SECRET:-}
+      CONTACT_LOOKUP_HMAC_SECRET: ${CONTACT_LOOKUP_HMAC_SECRET:-}
+      RECOVERY_CODE_HMAC_SECRET: ${RECOVERY_CODE_HMAC_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+      SUPERVISOR_EMAIL: ${SUPERVISOR_EMAIL:-}
+      SUPERVISOR_PASSWORD: ${SUPERVISOR_PASSWORD:-}
+      SUPERVISOR_SCOPE: ${SUPERVISOR_SCOPE:-GLOBAL}
+      OFFICER_EMAIL: ${OFFICER_EMAIL:-}
+      OFFICER_PASSWORD: ${OFFICER_PASSWORD:-}
+      OFFICER_SCOPE: ${OFFICER_SCOPE:-GLOBAL}
+      WEB_ORIGIN: ${WEB_ORIGIN:-}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-}
+      DATABASE_REQUIRED: ${DATABASE_REQUIRED:-false}
+      REDIS_REQUIRED: ${REDIS_REQUIRED:-false}
+      RABBITMQ_REQUIRED: ${RABBITMQ_REQUIRED:-false}
+      OBJECT_STORAGE_REQUIRED: ${OBJECT_STORAGE_REQUIRED:-false}
+      IDENTITY_REQUIRED: ${IDENTITY_REQUIRED:-false}
+      TRACKING_REQUIRED: ${TRACKING_REQUIRED:-false}
+    ports:
+      - "127.0.0.1:${SIPFAS_API_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/live').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v3.5.0}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+      - --web.enable-lifecycle
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules:/etc/prometheus/rules:ro
+      - sipfas-prometheus:/prometheus
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+
+  alertmanager:
+    image: ${ALERTMANAGER_IMAGE:-prom/alertmanager:v0.28.1}
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - sipfas-alertmanager:/alertmanager
+
+  grafana:
+    image: ${GRAFANA_IMAGE:-grafana/grafana:12.1.1}
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - sipfas-grafana:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  sipfas-prometheus:
+  sipfas-alertmanager:
+  sipfas-grafana:
