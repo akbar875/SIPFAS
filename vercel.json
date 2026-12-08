@@ -23,10 +23,9 @@
   },
   "routes": [
     {
-      "src": "^(/api/v1(?:/.*)?)$",
-      "dest": "${SIPFAS_API_ORIGIN}$1",
-      "env": ["SIPFAS_API_ORIGIN"],
-      "respectOriginCacheControl": false
+      "src": "^/api/v1(?:/.*)?$",
+      "status": 503,
+      "headers": { "Cache-Control": "no-store" }
     },
     { "src": "^/admin(?:/.*)?$", "destination": { "service": "admin" } },
     { "src": "^/.*$", "destination": { "service": "web" } }
