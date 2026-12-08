@@ -46,7 +46,7 @@ Phase 1 yang sudah disiapkan:
 
 ## Deployment di Vercel
 
-Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.ts](vercel.ts)
+Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.json](vercel.json)
 mendefinisikan service `web` di `/` dan `admin` di `/admin/`. Portal admin memakai
 autentikasi dan otorisasi SIPFAS, termasuk saat URL login dapat dibuka publik.
 
@@ -55,8 +55,8 @@ yang persisten. Panduan [kesiapan pilot](deliverables/Kesiapan_Pilot_Admin_SIPFA
 menjelaskan konfigurasi backend, migrasi, dan akun internal. Pada server API, isi
 `WEB_ORIGIN` dan `ADMIN_ORIGIN` dengan origin Vercel yang dipakai kedua portal.
 
-Di Vercel, isi `SIPFAS_API_ORIGIN` dengan origin HTTPS backend, misalnya
-`https://api.example.com`, tanpa suffix `/api/v1`. Vercel meneruskan `/api/v1/*` ke backend
+Di Vercel, isi `SIPFAS_API_ORIGIN` dengan origin HTTPS backend dalam format
+`https://api.example.com` (tanpa path atau slash penutup). Vercel meneruskan `/api/v1/*` ke backend
 dengan path yang sama. Hapus `VITE_API_BASE_URL` dari pengaturan Vercel jika pernah
 diisi agar kedua portal memakai URL relatif bawaan. Untuk Preview, gunakan backend
 staging dan daftarkan origin preview yang dipakai pada backend itu.
