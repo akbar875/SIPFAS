@@ -14,7 +14,13 @@
       "title": "Traffic by route",
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sum by (route) (rate(sipfas_http_requests_total[5m]))", "legendFormat": "{{route}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(sipfas_http_requests_total[5m]))",
+          "legendFormat": "{{route}}"
+        }
+      ]
     },
     {
       "id": 2,
@@ -23,7 +29,14 @@
       "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
       "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
-      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, route) (rate(sipfas_http_request_duration_seconds_bucket[5m])))", "legendFormat": "{{route}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr":
+            "histogram_quantile(0.95, sum by (le, route) (rate(sipfas_http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{route}}"
+        }
+      ]
     },
     {
       "id": 3,
@@ -31,7 +44,13 @@
       "title": "HTTP status classes",
       "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sum by (status_code) (rate(sipfas_http_requests_total[5m]))", "legendFormat": "{{status_code}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status_code) (rate(sipfas_http_requests_total[5m]))",
+          "legendFormat": "{{status_code}}"
+        }
+      ]
     }
   ]
 }

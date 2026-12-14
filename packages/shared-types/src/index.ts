@@ -44,7 +44,8 @@ export const ReportStatus = {
   NEEDS_ESCALATION: 'PERLU_ESKALASI',
 } as const;
 
-export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus];
+export type ReportStatus =
+  (typeof ReportStatus)[keyof typeof ReportStatus];
 
 export const ReportPriority = {
   EMERGENCY: 'DARURAT',
@@ -53,7 +54,8 @@ export const ReportPriority = {
   LOW: 'RENDAH',
 } as const;
 
-export type ReportPriority = (typeof ReportPriority)[keyof typeof ReportPriority];
+export type ReportPriority =
+  (typeof ReportPriority)[keyof typeof ReportPriority];
 
 export interface ReporterContact {
   fullName: string;
@@ -77,7 +79,8 @@ export const GeocodeStatus = {
   UNAVAILABLE: 'UNAVAILABLE',
 } as const;
 
-export type GeocodeStatus = (typeof GeocodeStatus)[keyof typeof GeocodeStatus];
+export type GeocodeStatus =
+  (typeof GeocodeStatus)[keyof typeof GeocodeStatus];
 
 export interface ReverseGeocodeRequest {
   latitude: number;
@@ -112,7 +115,12 @@ export interface CreateReportCommand {
 }
 
 export interface PublicReportDto {
-  duplicateReference?: { reportNumber: string; status: ReportStatus; updatedAt: string; reason: string };
+  duplicateReference?: {
+    reportNumber: string;
+    status: ReportStatus;
+    updatedAt: string;
+    reason: string;
+  };
   reportId: string;
   reportNumber: string;
   categoryId: string;
@@ -148,7 +156,8 @@ export const PublicMilestoneCode = {
   COMPLETED: 'COMPLETED',
 } as const;
 
-export type PublicMilestoneCode = (typeof PublicMilestoneCode)[keyof typeof PublicMilestoneCode];
+export type PublicMilestoneCode =
+  (typeof PublicMilestoneCode)[keyof typeof PublicMilestoneCode];
 
 export interface PublicReportMilestoneDto {
   code: PublicMilestoneCode;
@@ -165,7 +174,9 @@ export interface PublicReportNotificationDto {
   reason: string | null;
 }
 
-export type PublicReportMediaRelationship = 'INITIAL_REPORT' | 'FINAL_REPAIR';
+export type PublicReportMediaRelationship =
+  | 'INITIAL_REPORT'
+  | 'FINAL_REPAIR';
 
 export interface PublicReportMediaDto {
   mediaId: string;
@@ -175,7 +186,11 @@ export interface PublicReportMediaDto {
   downloadUrl: string;
 }
 
-export type PublicReportExceptionType = 'MENUNGGU_INFORMASI' | 'DITOLAK' | 'DITUNDA' | 'DIBUKA_KEMBALI';
+export type PublicReportExceptionType =
+  | 'MENUNGGU_INFORMASI'
+  | 'DITOLAK'
+  | 'DITUNDA'
+  | 'DIBUKA_KEMBALI';
 
 export interface PublicReportExceptionDto {
   type: PublicReportExceptionType;
@@ -212,7 +227,8 @@ export const PublicFeedbackStatus = {
   INVALIDATED_BY_REOPEN: 'INVALIDATED_BY_REOPEN',
 } as const;
 
-export type PublicFeedbackStatus = (typeof PublicFeedbackStatus)[keyof typeof PublicFeedbackStatus];
+export type PublicFeedbackStatus =
+  (typeof PublicFeedbackStatus)[keyof typeof PublicFeedbackStatus];
 
 export const PublicFeedbackModerationStatus = {
   PRIVATE: 'PRIVATE',
@@ -221,7 +237,10 @@ export const PublicFeedbackModerationStatus = {
   HIDDEN: 'HIDDEN',
 } as const;
 
-export type PublicFeedbackModerationStatus = (typeof PublicFeedbackModerationStatus)[keyof typeof PublicFeedbackModerationStatus];
+export type PublicFeedbackModerationStatus =
+  (typeof PublicFeedbackModerationStatus)[
+    keyof typeof PublicFeedbackModerationStatus
+  ];
 
 export interface PublicReportFeedbackDto {
   feedbackId: string;
@@ -298,7 +317,8 @@ export const PublicFollowUpReasonCode = {
   OTHER: 'OTHER',
 } as const;
 
-export type PublicFollowUpReasonCode = (typeof PublicFollowUpReasonCode)[keyof typeof PublicFollowUpReasonCode];
+export type PublicFollowUpReasonCode =
+  (typeof PublicFollowUpReasonCode)[keyof typeof PublicFollowUpReasonCode];
 
 export interface PublicReportFollowUpDto {
   followUpId: string;
@@ -321,7 +341,10 @@ export interface PublicWorkMediaDto {
   viewUrl: string;
 }
 
-export type PublicWorkReviewStatus = 'PENDING' | 'REVISION_REQUESTED' | 'APPROVED';
+export type PublicWorkReviewStatus =
+  | 'PENDING'
+  | 'REVISION_REQUESTED'
+  | 'APPROVED';
 
 export interface PublicWorkReviewDto {
   status: PublicWorkReviewStatus;
@@ -389,7 +412,8 @@ export const WorkEvidencePhase = {
   AFTER: 'AFTER',
 } as const;
 
-export type WorkEvidencePhase = (typeof WorkEvidencePhase)[keyof typeof WorkEvidencePhase];
+export type WorkEvidencePhase =
+  (typeof WorkEvidencePhase)[keyof typeof WorkEvidencePhase];
 
 export interface WorkSubmissionMediaDto {
   mediaId: string;
@@ -477,7 +501,8 @@ export const ResourceAvailabilityStatus = {
   INACTIVE: 'INACTIVE',
 } as const;
 
-export type ResourceAvailabilityStatus = (typeof ResourceAvailabilityStatus)[keyof typeof ResourceAvailabilityStatus];
+export type ResourceAvailabilityStatus =
+  (typeof ResourceAvailabilityStatus)[keyof typeof ResourceAvailabilityStatus];
 
 export const QualificationStatus = {
   QUALIFIED: 'QUALIFIED',
@@ -486,7 +511,8 @@ export const QualificationStatus = {
   EXPIRED: 'EXPIRED',
 } as const;
 
-export type QualificationStatus = (typeof QualificationStatus)[keyof typeof QualificationStatus];
+export type QualificationStatus =
+  (typeof QualificationStatus)[keyof typeof QualificationStatus];
 export type ResourceSkillLevel = 'QUALIFIED' | 'EXPERT';
 
 export const DynamicWorkstreamPhase = {
@@ -501,7 +527,8 @@ export const DynamicWorkstreamPhase = {
   APPROVED: 'APPROVED',
 } as const;
 
-export type DynamicWorkstreamPhase = (typeof DynamicWorkstreamPhase)[keyof typeof DynamicWorkstreamPhase];
+export type DynamicWorkstreamPhase =
+  (typeof DynamicWorkstreamPhase)[keyof typeof DynamicWorkstreamPhase];
 
 export const ParticipationStatus = {
   ASSIGNED: 'ASSIGNED',
@@ -513,7 +540,8 @@ export const ParticipationStatus = {
   REMOVED: 'REMOVED',
 } as const;
 
-export type ParticipationStatus = (typeof ParticipationStatus)[keyof typeof ParticipationStatus];
+export type ParticipationStatus =
+  (typeof ParticipationStatus)[keyof typeof ParticipationStatus];
 export type DynamicCrewRole = 'PIC' | 'MEMBER';
 
 export const ResourceSkillCatalog = [
@@ -527,7 +555,8 @@ export const ResourceSkillCatalog = [
   { id: 'heavy_equipment_operator', label: 'Operator alat berat' },
 ] as const;
 
-export type ResourceSkillCode = (typeof ResourceSkillCatalog)[number]['id'];
+export type ResourceSkillCode =
+  (typeof ResourceSkillCatalog)[number]['id'];
 
 export interface ResourceSkillDto {
   skillId: string;
@@ -632,7 +661,12 @@ export interface RepairCrewDto {
   instructionNote: string | null;
   members: RepairCrewMemberDto[];
   picResourceId: string;
-  processSlots: Array<{ slot: 1 | 2 | 3; evidenceCount: number; mediaIds: string[]; completedAt: string | null }>;
+  processSlots: Array<{
+    slot: 1 | 2 | 3;
+    evidenceCount: number;
+    mediaIds: string[];
+    completedAt: string | null;
+  }>;
   workStartedAt: string | null;
   completedAt: string | null;
   lateReason: string | null;
@@ -663,7 +697,17 @@ export interface CrewRecommendationResponseDto {
 
 export interface InternalNotificationDto {
   id: string;
-  type: 'REPORT_CREATED' | 'REPORT_VERIFIED' | 'REPORT_INFORMATION_REQUESTED' | 'PUBLIC_REPORT_FOLLOW_UP' | 'ASSIGNMENT_CREATED' | 'INSPECTION_ASSIGNMENT_CREATED' | 'FIELD_ASSESSMENT_SUBMITTED' | 'REPAIR_CREW_ASSIGNED' | 'WORK_RESULT_SUBMITTED' | 'WORK_REPAIR_REQUESTED';
+  type:
+    | 'REPORT_CREATED'
+    | 'REPORT_VERIFIED'
+    | 'REPORT_INFORMATION_REQUESTED'
+    | 'PUBLIC_REPORT_FOLLOW_UP'
+    | 'ASSIGNMENT_CREATED'
+    | 'INSPECTION_ASSIGNMENT_CREATED'
+    | 'FIELD_ASSESSMENT_SUBMITTED'
+    | 'REPAIR_CREW_ASSIGNED'
+    | 'WORK_RESULT_SUBMITTED'
+    | 'WORK_REPAIR_REQUESTED';
   title: string;
   message: string;
   entityType: 'REPORT';
@@ -733,10 +777,14 @@ export interface SafeApiError {
 }
 
 export class DomainError extends Error {
+  /** Initializes the dependencies and starting state for domain error. */
   constructor(
     public readonly code: string,
     message: string,
-    public readonly details?: Record<string, string | number | boolean | null>,
+    public readonly details?: Record<
+      string,
+      string | number | boolean | null
+    >,
   ) {
     super(message);
     this.name = 'DomainError';
@@ -744,30 +792,45 @@ export class DomainError extends Error {
 }
 
 export class ValidationError extends DomainError {
+  /** Initializes the dependencies and starting state for validation error. */
   constructor(message: string) {
     super('VALIDATION_ERROR', message);
   }
 }
 
 export class AuthenticationError extends DomainError {
+  /**
+   * Initializes the dependencies and starting state for authentication error.
+   */
   constructor(message = 'Sesi tidak valid atau sudah berakhir.') {
     super('AUTHENTICATION_REQUIRED', message);
   }
 }
 
 export class ForbiddenError extends DomainError {
-  constructor(message = 'Actor tidak memiliki akses untuk tindakan ini.') {
+  /** Initializes the dependencies and starting state for forbidden error. */
+  constructor(
+    message = 'Actor tidak memiliki akses untuk tindakan ini.',
+  ) {
     super('ACCESS_FORBIDDEN', message);
   }
 }
 
 export class InvalidReportTransitionError extends DomainError {
+  /**
+   * Initializes the dependencies and starting state for invalid report
+   * transition error.
+   */
   constructor(from: ReportStatus, to: ReportStatus) {
-    super('REPORT_INVALID_STATE', `Transition ${from} ke ${to} tidak diizinkan.`);
+    super(
+      'REPORT_INVALID_STATE',
+      `Transition ${from} ke ${to} tidak diizinkan.`,
+    );
   }
 }
 
 export class NotFoundError extends DomainError {
+  /** Initializes the dependencies and starting state for not found error. */
   constructor(message = 'Data tidak ditemukan.') {
     super('RESOURCE_NOT_FOUND', message);
   }

@@ -30,7 +30,9 @@ groups:
           description: API gateway tidak siap melayani dependency yang diwajibkan.
 
       - alert: SipfasHttp5xxHigh
-        expr: sipfas:http_5xx_ratio:rate5m > 0.05 and sum(rate(sipfas_http_requests_total[5m])) > 0.1
+        expr: >-
+          sipfas:http_5xx_ratio:rate5m > 0.05 and sum(rate(sipfas_http_requests_total[5m])) >
+          0.1
         for: 5m
         labels:
           severity: critical
@@ -48,7 +50,9 @@ groups:
           description: P95 latensi HTTP melebihi 1,5 detik selama sepuluh menit.
 
       - alert: SipfasMediaUploadFailures
-        expr: sipfas:media_upload_failures:ratio5m > 0.10 and sum(rate(sipfas_media_uploads_total[5m])) > 0.01
+        expr: >-
+          sipfas:media_upload_failures:ratio5m > 0.10 and
+          sum(rate(sipfas_media_uploads_total[5m])) > 0.01
         for: 10m
         labels:
           severity: warning
@@ -57,10 +61,14 @@ groups:
           description: Lebih dari 10 persen upload media gagal atau ditolak.
 
       - alert: SipfasRecoveryAbusePattern
-        expr: sum by (stage) (rate(sipfas_tracking_recovery_requests_total{result=~"rate_limited|rejected"}[5m])) > 0.2
+        expr: >-
+          sum by (stage)
+          (rate(sipfas_tracking_recovery_requests_total{result=~"rate_limited|rejected"}[5m])) >
+          0.2
         for: 10m
         labels:
           severity: warning
         annotations:
           summary: Pola abuse pada recovery tracking
-          description: Rate penolakan atau rate limit recovery meningkat pada stage {{ $labels.stage }}.
+          description: >-
+            Rate penolakan atau rate limit recovery meningkat pada stage {{ $labels.stage }}.

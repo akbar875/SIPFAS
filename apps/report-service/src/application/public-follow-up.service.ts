@@ -7,11 +7,22 @@ import {
   type PublicFollowUpReasonCode as PublicFollowUpReasonCodeValue,
   type PublicReportDto,
 } from '@sipfas/shared-types';
-import { EventType, type PublicReportFollowUpSubmittedData } from '@sipfas/event-contracts';
-import { PublicReportFollowUp } from '../domain/public-report-follow-up.js';
+import {
+  EventType,
+  type PublicReportFollowUpSubmittedData,
+} from '@sipfas/event-contracts';
+import {
+  PublicReportFollowUp,
+} from '../domain/public-report-follow-up.js';
 import { ReportPolicy } from '../domain/report-policy.js';
-import { GetPublicTrackingReportDetailService } from './public-tracking.service.js';
-import type { Clock, IdGenerator, ReportUnitOfWork } from './ports.js';
+import {
+  GetPublicTrackingReportDetailService,
+} from './public-tracking.service.js';
+import type {
+  Clock,
+  IdGenerator,
+  ReportUnitOfWork,
+} from './ports.js';
 
 const cooldownMs = 24 * 60 * 60 * 1000;
 const allowedReasons = Object.values(PublicFollowUpReasonCode);
@@ -39,31 +50,72 @@ export interface SubmitPublicFollowUpResult {
   event: EventEnvelope<PublicReportFollowUpSubmittedData> | null;
 }
 
-function validateInput(input: SubmitPublicFollowUpInput): { reason: PublicFollowUpReasonCodeValue; note: string; fingerprint: string } {
+/** Validates input. */
+function validateInput(input: SubmitPublicFollowUpInput): {
+  reason: PublicFollowUpReasonCodeValue;
+  note: string;
+  fingerprint: string;
+} {
   if (!allowedReasons.includes(input.reason)) {
-    throw new DomainError('FOLLOW_UP_REASON_INVALID', 'Pilih alasan tindak lanjut yang tersedia.');
+    throw new DomainError(
+      'FOLLOW_UP_REASON_INVALID',
+      'Pilih alasan tindak lanjut yang tersedia.',
+    );
   }
 
   const note = input.note.trim();
-  if (!note) throw new DomainError('FOLLOW_UP_NOTE_REQUIRED', 'Keterangan wajib diisi.');
-  if (note.length < 10) throw new DomainError('FOLLOW_UP_NOTE_TOO_SHORT', 'Keterangan minimal 10 karakter.');
-  if (note.length > 500) throw new DomainError('FOLLOW_UP_NOTE_TOO_LONG', 'Keterangan maksimal 500 karakter.');
+  if (!note) throw new DomainError(
+    'FOLLOW_UP_NOTE_REQUIRED',
+    'Keterangan wajib diisi.',
+  );
+  if (note.length < 10)
+    throw new DomainError(
+      'FOLLOW_UP_NOTE_TOO_SHORT',
+      'Keterangan minimal 10 karakter.',
+    );
+  if (note.length > 500)
+    throw new DomainError(
+      'FOLLOW_UP_NOTE_TOO_LONG',
+      'Keterangan maksimal 500 karakter.',
+    );
   if (/\p{Cc}/u.test(note)) {
-    throw new DomainError('FOLLOW_UP_NOTE_INVALID_CHARACTERS', 'Keterangan berisi karakter yang tidak didukung.');
+    throw new DomainError(
+      'FOLLOW_UP_NOTE_INVALID_CHARACTERS',
+      'Keterangan berisi karakter yang tidak didukung.',
+    );
   }
-  if (typeof input.idempotencyKey !== 'string' || !input.idempotencyKey.trim() || input.idempotencyKey.length > 100) {
-    throw new DomainError('FOLLOW_UP_IDEMPOTENCY_KEY_REQUIRED', 'Kunci pengiriman tindak lanjut tidak valid.');
+  if (
+    typeof input.idempotencyKey !== 'string' ||
+    !input.idempotencyKey.trim() ||
+    input.idempotencyKey.length > 100
+  ) {
+    throw new DomainError(
+      'FOLLOW_UP_IDEMPOTENCY_KEY_REQUIRED',
+      'Kunci pengiriman tindak lanjut tidak valid.',
+    );
   }
 
-  const fingerprint = createHash('sha256').update(`${input.reason}\u0000${note}`).digest('hex');
-  return { reason: input.reason, note, fingerprint };
+  const fingerprint = createHash('sha256').update(
+    `${input.reason}\u0000${note}`,
+  ).digest('hex');
+  return {
+    reason: input.reason,
+    note,
+    fingerprint,
+  };
 }
 
+/** Returns the earliest time at which another follow-up is allowed. */
 function nextEligibleAt(submittedAt: string): string {
-  return new Date(Date.parse(submittedAt) + cooldownMs).toISOString();
+  return new Date(
+    Date.parse(submittedAt) + cooldownMs,
+  ).toISOString();
 }
 
 export class PublicFollowUpService {
+  /**
+   * Initializes the dependencies and starting state for public follow up.
+   */
   constructor(
     private readonly unitOfWork: ReportUnitOfWork,
     private readonly clock: Clock,
@@ -71,34 +123,57 @@ export class PublicFollowUpService {
     private readonly reportPolicy = new ReportPolicy(),
   ) {}
 
-  async getEligibility(reportId: string): Promise<PublicFollowUpEligibility> {
+  /** Returns eligibility. */
+  async getEligibility(
+    reportId: string,
+  ): Promise<PublicFollowUpEligibility> {
     return this.unitOfWork.execute(async (transaction) => {
       const report = await transaction.reports.findById(reportId);
-      if (!report) throw new NotFoundError('Laporan tidak ditemukan.');
+      if (!report) throw new NotFoundError(
+        'Laporan tidak ditemukan.',
+      );
       const now = this.clock.now();
       const lastSubmittedAt = report.toSnapshot().lastPublicFollowUpAt;
-      const eligibleAt = lastSubmittedAt ? nextEligibleAt(lastSubmittedAt) : null;
+      const eligibleAt = lastSubmittedAt ? nextEligibleAt(
+        lastSubmittedAt,
+      ) : null;
       const terminal = this.reportPolicy.isTerminal(report.status);
-      const activeCooldown = Boolean(eligibleAt && Date.parse(eligibleAt) > Date.parse(now));
+      const activeCooldown = Boolean(
+        eligibleAt && Date.parse(eligibleAt) > Date.parse(now),
+      );
       return {
         allowed: !terminal && !activeCooldown,
         cooldownHours: 24,
         lastSubmittedAt,
         nextEligibleAt: eligibleAt,
         serverNow: now,
-        reason: terminal ? 'REPORT_TERMINAL' : activeCooldown ? 'COOLDOWN' : null,
+        reason: terminal
+          ? 'REPORT_TERMINAL'
+          : activeCooldown ? 'COOLDOWN' : null,
       };
     });
   }
 
-  async submit(reportId: string, input: SubmitPublicFollowUpInput): Promise<SubmitPublicFollowUpResult> {
+  /** Submits public follow up data for the caller. */
+  async submit(
+    reportId: string,
+    input: SubmitPublicFollowUpInput,
+  ): Promise<SubmitPublicFollowUpResult> {
     const normalized = validateInput(input);
 
     return this.unitOfWork.execute(async (transaction) => {
-      const previous = await transaction.publicFollowUps.findSubmissionByKey(input.idempotencyKey);
+      const previous = await transaction.publicFollowUps.findSubmissionByKey(
+        input.idempotencyKey,
+      );
       if (previous) {
-        if (previous.reportId !== reportId || previous.fingerprint !== normalized.fingerprint) {
-          throw new DomainError('FOLLOW_UP_IDEMPOTENCY_CONFLICT', 'Kunci pengiriman sudah digunakan untuk tindak lanjut lain.');
+        if (
+          previous.reportId !== reportId ||
+            previous.fingerprint !== normalized.fingerprint
+        ) {
+          throw new DomainError(
+            'FOLLOW_UP_IDEMPOTENCY_CONFLICT',
+            'Kunci pengiriman sudah digunakan untuk tindak lanjut lain.',
+          );
         }
         return {
           followUpId: previous.followUpId,
@@ -109,14 +184,21 @@ export class PublicFollowUpService {
       }
 
       const report = await transaction.reports.findById(reportId);
-      if (!report) throw new NotFoundError('Laporan tidak ditemukan.');
+      if (!report) throw new NotFoundError(
+        'Laporan tidak ditemukan.',
+      );
       if (this.reportPolicy.isTerminal(report.status)) {
-        throw new DomainError('FOLLOW_UP_NOT_ALLOWED_FOR_STATUS', 'Laporan ini tidak menerima tindak lanjut baru.');
+        throw new DomainError(
+          'FOLLOW_UP_NOT_ALLOWED_FOR_STATUS',
+          'Laporan ini tidak menerima tindak lanjut baru.',
+        );
       }
 
       const now = this.clock.now();
       const lastSubmittedAt = report.toSnapshot().lastPublicFollowUpAt;
-      const eligibleAt = lastSubmittedAt ? nextEligibleAt(lastSubmittedAt) : null;
+      const eligibleAt = lastSubmittedAt ? nextEligibleAt(
+        lastSubmittedAt,
+      ) : null;
       if (eligibleAt && Date.parse(eligibleAt) > Date.parse(now)) {
         throw new DomainError(
           'FOLLOW_UP_COOLDOWN_ACTIVE',
@@ -145,7 +227,7 @@ export class PublicFollowUpService {
           reportId: report.id,
           reportNumber: report.reportNumber,
           followUpId: followUp.id,
-            departmentId: report.departmentId,
+          departmentId: report.departmentId,
           reasonCode: followUp.reasonCode,
           submittedAt: now,
         },
@@ -186,18 +268,31 @@ export class PublicFollowUpService {
         result: 'BERHASIL',
       });
 
-      return { followUpId: followUp.id, submittedAt: now, nextEligibleAt: nextAt, event };
+      return {
+        followUpId: followUp.id,
+        submittedAt: now,
+        nextEligibleAt: nextAt,
+        event,
+      };
     });
   }
 
+  /** Returns public report. */
   async getPublicReport(reportId: string): Promise<PublicReportDto> {
-    return new GetPublicTrackingReportDetailService(this.unitOfWork).execute(reportId);
+    return new GetPublicTrackingReportDetailService(
+      this.unitOfWork,
+    ).execute(reportId);
   }
 
-  async getNotificationDepartment(reportId: string): Promise<string | null> {
+  /** Returns notification department. */
+  async getNotificationDepartment(
+    reportId: string,
+  ): Promise<string | null> {
     return this.unitOfWork.execute(async (transaction) => {
       const report = await transaction.reports.findById(reportId);
-      if (!report) throw new NotFoundError('Laporan tidak ditemukan.');
+      if (!report) throw new NotFoundError(
+        'Laporan tidak ditemukan.',
+      );
       return report.toSnapshot().departmentId;
     });
   }

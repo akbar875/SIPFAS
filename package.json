@@ -19,13 +19,15 @@
     "dev": "node scripts/dev.mjs",
     "lint": "eslint apps packages",
     "build": "npm run build --workspaces --if-present",
-    "db:migrate": "npm run build --workspace @sipfas/report-service && npm run migration:run --workspace @sipfas/report-service",
+    "db:migrate":
+      "npm -w apps/report-service run build && npm -w apps/report-service run migration:run",
     "security:scan": "node scripts/security-scan.mjs",
     "test:http": "node scripts/verify-admin-http.mjs",
     "test:load": "node scripts/verify-admin-http.mjs --load",
     "test:postgres": "node scripts/verify-pilot-postgres.mjs",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run build --workspaces --if-present && npm run typecheck --workspaces --if-present"
+    "typecheck":
+      "npm run build --workspaces --if-present && npm run typecheck --workspaces --if-present"
   },
   "overrides": {
     "multer": "2.5.0",

@@ -1,4 +1,7 @@
-import type { EventEnvelope, PublicFollowUpReasonCode } from '@sipfas/shared-types';
+import type {
+  EventEnvelope,
+  PublicFollowUpReasonCode,
+} from '@sipfas/shared-types';
 
 export const EventType = {
   REPORT_CREATED: 'report.report.created.v1',
@@ -23,15 +26,20 @@ export const EventType = {
   PUBLIC_FEEDBACK_HIDDEN: 'PublicFeedbackHidden',
   PUBLIC_REPORT_FEEDBACK_INVALIDATED: 'PublicReportFeedbackInvalidated',
   REPORT_REOPENED: 'report.report.reopened.v1',
-  INSPECTION_ASSIGNMENT_CREATED: 'workflow.inspection-assignment.created.v1',
-  INSPECTION_ASSIGNMENT_ACKNOWLEDGED: 'workflow.inspection-assignment.acknowledged.v1',
-  RESOURCE_REQUIREMENT_CREATED: 'workflow.resource-requirement.created.v1',
-  CREW_RECOMMENDATION_GENERATED: 'workflow.crew-recommendation.generated.v1',
+  INSPECTION_ASSIGNMENT_CREATED:
+    'workflow.inspection-assignment.created.v1',
+  INSPECTION_ASSIGNMENT_ACKNOWLEDGED:
+    'workflow.inspection-assignment.acknowledged.v1',
+  RESOURCE_REQUIREMENT_CREATED:
+    'workflow.resource-requirement.created.v1',
+  CREW_RECOMMENDATION_GENERATED:
+    'workflow.crew-recommendation.generated.v1',
   REPAIR_CREW_FORMED: 'workflow.repair-crew.formed.v1',
   REPAIR_CREW_MEMBER_REPLACED: 'workflow.repair-crew-member.replaced.v1',
   REPAIR_CREW_PIC_CHANGED: 'workflow.repair-crew.pic-changed.v1',
   PARTICIPATION_UPDATED: 'workflow.participation.updated.v1',
-  WORK_PROCESS_EVIDENCE_UPDATED: 'workflow.work-process.evidence-updated.v1',
+  WORK_PROCESS_EVIDENCE_UPDATED:
+    'workflow.work-process.evidence-updated.v1',
   REPORT_ALL_WORKSTREAMS_COMPLETED: 'report.all-workstreams.completed.v1',
 } as const;
 
@@ -85,19 +93,24 @@ export type ReportCreatedEvent = EventEnvelope<ReportCreatedData> & {
   eventType: typeof EventType.REPORT_CREATED;
 };
 
+/** Checks whether the input qualifies as report created event. */
 export function isReportCreatedEvent(
   event: EventEnvelope<unknown>,
 ): event is ReportCreatedEvent {
   if (event.eventType !== EventType.REPORT_CREATED) return false;
   if (!event.data || typeof event.data !== 'object') return false;
   const data = event.data as Record<string, unknown>;
-  return typeof data.reportId === 'string'
-    && typeof data.reportNumber === 'string'
-    && typeof data.categoryId === 'string'
-    && data.status === 'MENUNGGU_VERIFIKASI';
+  return (
+    typeof data.reportId === 'string' &&
+    typeof data.reportNumber === 'string' &&
+    typeof data.categoryId === 'string' &&
+    data.status === 'MENUNGGU_VERIFIKASI'
+  );
 }
 
-export interface OutboxEventRecord<TData = unknown> extends EventEnvelope<TData> {
+export interface OutboxEventRecord<
+  TData = unknown,
+> extends EventEnvelope<TData> {
   publishedAt: string | null;
   attempts: number;
 }

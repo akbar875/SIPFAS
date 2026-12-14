@@ -16,7 +16,14 @@
     "picAssignmentsLast30Days": 0,
     "lastAssignedAt": null,
     "skills": [
-      { "skillId": "road_repair", "skillCode": "ROAD_REPAIR", "qualificationStatus": "QUALIFIED", "skillLevel": "QUALIFIED", "validFrom": "2026-01-01T00:00:00Z", "validUntil": null }
+      {
+        "skillId": "road_repair",
+        "skillCode": "ROAD_REPAIR",
+        "qualificationStatus": "QUALIFIED",
+        "skillLevel": "QUALIFIED",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": null
+      }
     ]
   }
 ]

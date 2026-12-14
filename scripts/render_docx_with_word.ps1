@@ -11,7 +11,12 @@ try {
     $word = New-Object -ComObject Word.Application
     $word.Visible = $false
     $word.DisplayAlerts = 0
-    $document = $word.Documents.Open((Resolve-Path -LiteralPath $InputPath).Path, $false, $true)
+    # Open the source in read-only mode for conversion to PDF.
+    $document = $word.Documents.Open(
+        (Resolve-Path -LiteralPath $InputPath).Path,
+        $false,
+        $true
+    )
     $document.ExportAsFixedFormat($OutputPdf, 17)
 }
 finally {

@@ -1,14 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Map as MapLibreMap, Marker as MapLibreMarker, MapMouseEvent } from 'maplibre-gl';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import type {
+  Map as MapLibreMap,
+  Marker as MapLibreMarker,
+  MapMouseEvent,
+} from 'maplibre-gl';
 import type { LocationCoordinate } from '../types';
 
 const defaultCenter: [number, number] = [
   Number(import.meta.env.VITE_DEFAULT_MAP_LONGITUDE ?? 106.7942),
   Number(import.meta.env.VITE_DEFAULT_MAP_LATITUDE ?? -6.4025),
 ];
-const defaultZoom = Number(import.meta.env.VITE_DEFAULT_MAP_ZOOM ?? 13);
+const defaultZoom = Number(
+  import.meta.env.VITE_DEFAULT_MAP_ZOOM ?? 13,
+);
 
-const tileUrl = import.meta.env.VITE_OSM_TILE_URL ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tileUrl =
+  import.meta.env.VITE_OSM_TILE_URL ??
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 const osmRasterStyle = {
   version: 8 as const,
@@ -20,7 +32,11 @@ const osmRasterStyle = {
       attribution: '© OpenStreetMap contributors',
     },
   },
-  layers: [{ id: 'osm', type: 'raster' as const, source: 'osm' }],
+  layers: [{
+    id: 'osm',
+    type: 'raster' as const,
+    source: 'osm',
+  }],
 };
 
 type LocationMapProps = {
@@ -29,7 +45,14 @@ type LocationMapProps = {
   onStateChange?: (state: 'loading' | 'ready' | 'error') => void;
 };
 
-export function LocationMap({ value, onChange, onStateChange }: Readonly<LocationMapProps>) {
+/** Renders location map for the application. */
+export function LocationMap(
+  {
+    value,
+    onChange,
+    onStateChange,
+  }: Readonly<LocationMapProps>,
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<MapLibreMarker | null>(null);
@@ -47,10 +70,18 @@ export function LocationMap({ value, onChange, onStateChange }: Readonly<Locatio
     let map: MapLibreMap | null = null;
     let marker: MapLibreMarker | null = null;
 
+    /** Initializes location map data for the caller. */
     const initialize = async () => {
       onStateChangeRef.current?.('loading');
       try {
-        const { AttributionControl, Map, Marker, NavigationControl, setWorkerUrl } = await import('maplibre-gl');
+        const {
+          AttributionControl,
+          Map,
+          Marker,
+          NavigationControl,
+          setWorkerUrl,
+        } =
+          await import('maplibre-gl');
         if (disposed || !containerRef.current) return;
 
         setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
@@ -66,23 +97,41 @@ export function LocationMap({ value, onChange, onStateChange }: Readonly<Locatio
           attributionControl: false,
         });
         marker = new Marker({ draggable: true });
-        map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-        map.addControl(new AttributionControl({ compact: false }), 'bottom-right');
+        map.addControl(
+          new NavigationControl({ showCompass: false }),
+          'top-right',
+        );
+        map.addControl(
+          new AttributionControl({ compact: false }),
+          'bottom-right',
+        );
 
         const current = valueRef.current;
-        if (current) marker.setLngLat([current.longitude, current.latitude]).addTo(map);
+        if (current) marker.setLngLat(
+          [current.longitude, current.latitude],
+        ).addTo(map);
 
+        /** Handles map click interactions in location map. */
         const handleMapClick = (event: MapMouseEvent) => {
           event.originalEvent.stopPropagation();
-          const coordinate = { latitude: event.lngLat.lat, longitude: event.lngLat.lng };
-          marker?.setLngLat([coordinate.longitude, coordinate.latitude]).addTo(map!);
+          const coordinate = {
+            latitude: event.lngLat.lat,
+            longitude: event.lngLat.lng,
+          };
+          marker?.setLngLat(
+            [coordinate.longitude, coordinate.latitude],
+          ).addTo(map!);
           onChangeRef.current(coordinate);
         };
+        /** Handles drag end interactions in location map. */
         const handleDragEnd = () => {
           if (!marker) return;
           const point = marker.getLngLat();
-          onChangeRef.current({ latitude: point.lat, longitude: point.lng });
+          onChangeRef.current(
+            { latitude: point.lat, longitude: point.lng },
+          );
         };
+        /** Handles map error interactions in location map. */
         const handleMapError = () => {
           if (disposed) return;
           setMapError(true);
@@ -122,13 +171,32 @@ export function LocationMap({ value, onChange, onStateChange }: Readonly<Locatio
       return;
     }
     marker.setLngLat([value.longitude, value.latitude]).addTo(map);
-    map.easeTo({ center: [value.longitude, value.latitude], duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250 });
+    map.easeTo({
+      center: [value.longitude, value.latitude],
+      duration: window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches ? 0 : 250,
+    });
   }, [value]);
 
   return (
     <div className="location-map-shell">
-      <div ref={containerRef} className="location-map" role="application" aria-label="Peta pemilihan lokasi laporan" />
-      {mapError && <p className="location-map-error" role="alert">Peta tidak dapat dimuat. Anda tetap dapat memasukkan koordinat dan alamat secara manual.</p>}
+      <div
+        ref={containerRef}
+        className="location-map"
+        role="application"
+        aria-label="Peta pemilihan lokasi laporan"
+      />
+      {mapError && (
+        <p
+          className="location-map-error"
+          role="alert"
+        >
+          Peta tidak dapat dimuat. Anda tetap dapat memasukkan koordinat dan
+          alamat secara
+          manual.
+        </p>
+      )}
     </div>
   );
 }

@@ -63,11 +63,17 @@ jobs:
       - run: npm run build
       - run: npm run test:postgres
         env:
-          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
+          TEST_DATABASE_URL: >-
+            postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
       - name: Prepare separate HTTP database
-        run: node --input-type=module -e "import pg from 'pg'; const c=new pg.Client({connectionString:process.env.TEST_DATABASE_URL}); await c.connect(); await c.query('CREATE DATABASE sipfas_pilot_test_http_ci'); await c.end();"
+        run: >-
+          node --input-type=module -e "import pg from 'pg'; const c=new
+          pg.Client({connectionString:process.env.TEST_DATABASE_URL}); await c.connect(); await
+          c.query('CREATE DATABASE sipfas_pilot_test_http_ci'); await c.end();"
         env:
-          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
+          TEST_DATABASE_URL: >-
+            postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_ci
       - run: node scripts/verify-admin-http.mjs --postgres --load
         env:
-          TEST_DATABASE_URL: postgresql://pilot_test:ephemeral-ci-database@localhost:5432/sipfas_pilot_test_http_ci
+          TEST_DATABASE_URL: "postgresql://pilot_test:ephemeral-ci-database@localhost:5432/\
+            sipfas_pilot_test_http_ci"

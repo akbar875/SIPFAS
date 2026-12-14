@@ -1,4 +1,5 @@
-# Run from workspace: docker compose --env-file PRIVATE_ENV -f infra/compose.pilot.yaml up -d --build
+# Run from workspace: docker compose --env-file PRIVATE_ENV -f infra/compose.pilot.yaml up -d
+# --build
 services:
   postgres:
     image: postgis/postgis:17-3.5-alpine
@@ -52,13 +53,23 @@ services:
       MIGRATION_DATABASE_URL: ''
     volumes:
       - ${PILOT_MEDIA_PATH:?absolute private media directory}:/app/private-media
-      - ${PILOT_PRIVATE_PATH:?absolute directory containing identities and resources}/identities.json:/run/pilot/identities.json:ro
-      - ${PILOT_PRIVATE_PATH:?absolute directory containing identities and resources}/field-resources.json:/run/pilot/field-resources.json:ro
+      - "${PILOT_PRIVATE_PATH:?absolute directory containing identities and resources}\
+        /identities.json:/run/pilot/identities.json:ro"
+      - "${PILOT_PRIVATE_PATH:?absolute directory containing identities and resources}\
+        /field-resources.json:/run/pilot/field-resources.json:ro"
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/health/ready')\
+            .then(r=>process.exit(r.ok?0:1))\
+            .catch(()=>process.exit(1))",
+        ]
       interval: 15s
       timeout: 5s
       start_period: 30s

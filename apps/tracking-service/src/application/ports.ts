@@ -1,5 +1,11 @@
-import type { TrackingCredential, TrackingCredentialSnapshot } from '../domain/tracking-credential.js';
-import type { PublicReportDto, ReportStatus } from '@sipfas/shared-types';
+import type {
+  TrackingCredential,
+  TrackingCredentialSnapshot,
+} from '../domain/tracking-credential.js';
+import type {
+  PublicReportDto,
+  ReportStatus,
+} from '@sipfas/shared-types';
 
 export interface TrackingCredentialRepository {
   findByLookupHash(lookupHash: string): Promise<TrackingCredential | null>;
@@ -60,7 +66,9 @@ export interface TrackingRecoveryCandidate {
 
 export interface TrackingRecoveryGrant {
   grantId: string;
-  candidates: Array<TrackingRecoveryCandidate & { selectionId: string }>;
+  candidates: Array<TrackingRecoveryCandidate & {
+    selectionId: string
+  }>;
   createdAt: string;
   expiresAt: string;
   consumedAt: string | null;
@@ -69,14 +77,26 @@ export interface TrackingRecoveryGrant {
 export interface TrackingRecoveryChallengeRepository {
   findById(challengeId: string): Promise<TrackingRecoveryChallenge | null>;
   save(challenge: TrackingRecoveryChallenge): Promise<void>;
-  consume(challengeId: string, now: string, maximumAttempts: number): Promise<TrackingRecoveryChallenge | null>;
-  recordFailedAttempt(challengeId: string, now: string, maximumAttempts: number): Promise<boolean>;
+  consume(
+    challengeId: string,
+    now: string,
+    maximumAttempts: number,
+  ): Promise<TrackingRecoveryChallenge | null>;
+  recordFailedAttempt(
+    challengeId: string,
+    now: string,
+    maximumAttempts: number,
+  ): Promise<boolean>;
 }
 
 export interface TrackingRecoveryGrantRepository {
   findById(grantId: string): Promise<TrackingRecoveryGrant | null>;
   save(grant: TrackingRecoveryGrant): Promise<void>;
-  consume(grantId: string, selectionId: string, now: string): Promise<TrackingRecoveryCandidate | null>;
+  consume(
+    grantId: string,
+    selectionId: string,
+    now: string,
+  ): Promise<TrackingRecoveryCandidate | null>;
 }
 
 export interface RecoveryCodeGenerator {
@@ -89,13 +109,24 @@ export interface RecoveryCodeHasher {
 }
 
 export interface RecoveryCodeDeliveryPort {
-  send(input: { channel: 'EMAIL' | 'PHONE'; destination: string; code: string; expiresInMinutes: number }): Promise<void>;
+  send(input: {
+    channel: 'EMAIL' | 'PHONE';
+    destination: string;
+    code: string;
+    expiresInMinutes: number;
+  }): Promise<void>;
 }
 
 export interface RecoveryLinkDeliveryPort {
   readonly configured: boolean;
   readonly requestMessage?: string;
-  send(input: { channel: 'EMAIL' | 'PHONE'; destination: string; challengeId: string; url: string; expiresInMinutes: number }): Promise<void>;
+  send(input: {
+    channel: 'EMAIL' | 'PHONE';
+    destination: string;
+    challengeId: string;
+    url: string;
+    expiresInMinutes: number;
+  }): Promise<void>;
 }
 
 export interface RecoveryLinkTokenGenerator {
@@ -108,7 +139,10 @@ export interface RecoveryLinkTokenHasher {
 }
 
 export interface ReporterContactLookupPort {
-  find(channel: 'EMAIL' | 'PHONE', contact: string): Promise<TrackingRecoveryCandidate[]>;
+  find(
+    channel: 'EMAIL' | 'PHONE',
+    contact: string,
+  ): Promise<TrackingRecoveryCandidate[]>;
 }
 
 export interface PublicTrackingReportResolver {
@@ -116,7 +150,9 @@ export interface PublicTrackingReportResolver {
 }
 
 export interface TrackingTicketRotationPort {
-  rotate(reportId: string): Promise<{ trackingTicket: string; session: TrackingSession }>;
+  rotate(
+    reportId: string,
+  ): Promise<{ trackingTicket: string; session: TrackingSession }>;
 }
 
 export interface TrackingReportSessionIssuer {

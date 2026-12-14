@@ -4,7 +4,7 @@ services:
       context: ..
       dockerfile: infra/Dockerfile.api-gateway
     environment:
-      PORT: "3000"
+      PORT: '3000'
       SIPFAS_ENVIRONMENT: ${SIPFAS_ENVIRONMENT:-development}
       BUILD_VERSION: ${BUILD_VERSION:-0.1.0}
       BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
@@ -29,9 +29,17 @@ services:
       IDENTITY_REQUIRED: ${IDENTITY_REQUIRED:-false}
       TRACKING_REQUIRED: ${TRACKING_REQUIRED:-false}
     ports:
-      - "127.0.0.1:${SIPFAS_API_PORT:-3000}:3000"
+      - '127.0.0.1:${SIPFAS_API_PORT:-3000}:3000'
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/live').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health/live')\
+            .then((response) => process.exit(response.ok ? 0 : 1))\
+            .catch(() => process.exit(1))",
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -44,7 +52,7 @@ services:
       - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
       - --web.enable-lifecycle
     ports:
-      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+      - '127.0.0.1:${PROMETHEUS_PORT:-9090}:9090'
     volumes:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./observability/prometheus/rules:/etc/prometheus/rules:ro
@@ -59,7 +67,7 @@ services:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
     ports:
-      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+      - '127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093'
     volumes:
       - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - sipfas-alertmanager:/alertmanager
@@ -69,10 +77,10 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
     ports:
-      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+      - '127.0.0.1:${GRAFANA_PORT:-3001}:3000'
     volumes:
       - sipfas-grafana:/var/lib/grafana
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro

@@ -1,4 +1,9 @@
-import { Controller, Get, Query, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Query,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import {
   SupervisorAuditService,
@@ -9,21 +14,37 @@ import { AdminSessionService } from '@sipfas/identity-service';
 import { ValidationError } from '@sipfas/shared-types';
 import { internalActor } from './admin-auth.js';
 
-function positiveInteger(value: string | undefined, field: string, fallback: number): number {
+/** Validates positive integer input used by supervisor audit. */
+function positiveInteger(
+  value: string | undefined,
+  field: string,
+  fallback: number,
+): number {
   if (value === undefined) return fallback;
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1) throw new ValidationError(`Parameter ${field} tidak valid.`);
+  if (!Number.isInteger(parsed) || parsed < 1)
+    throw new ValidationError(`Parameter ${field} tidak valid.`);
   return parsed;
 }
 
+/** Validates page size input used by supervisor audit. */
 function pageSize(value: string | undefined): number {
-  const parsed = positiveInteger(value, 'pageSize', 20);
-  if (!SUPERVISOR_AUDIT_PAGE_SIZES.includes(parsed as (typeof SUPERVISOR_AUDIT_PAGE_SIZES)[number])) {
+  const parsed = positiveInteger(
+    value,
+    'pageSize',
+    20,
+  );
+  if (
+    !SUPERVISOR_AUDIT_PAGE_SIZES.includes(
+      parsed as (typeof SUPERVISOR_AUDIT_PAGE_SIZES)[number],
+    )
+  ) {
     throw new ValidationError('Ukuran halaman audit tidak valid.');
   }
   return parsed;
 }
 
+/** Reads an optional query value. */
 function optionalQuery(value: string | undefined): string | undefined {
   const normalized = value?.trim();
   return normalized || undefined;
@@ -31,11 +52,13 @@ function optionalQuery(value: string | undefined): string | undefined {
 
 @Controller('internal/supervisor/audit-activities')
 export class SupervisorAuditController {
+  /** Provides the services used by the supervisor audit endpoints. */
   constructor(
     private readonly audit: SupervisorAuditService,
     private readonly identity: AdminSessionService,
   ) {}
 
+  /** Lists supervisor audit through its HTTP endpoint. */
   @Get()
   list(
     @Req() request: Request,
@@ -59,11 +82,27 @@ export class SupervisorAuditController {
       pageSize: pageSize(selectedPageSize),
       ...(normalizedFrom ? { from: normalizedFrom } : {}),
       ...(normalizedTo ? { to: normalizedTo } : {}),
-      ...(normalizedReportNumber ? { reportNumber: normalizedReportNumber } : {}),
-      ...(normalizedEventCode ? { eventCode: normalizedEventCode } : {}),
-      ...(normalizedActorRole ? { actorRole: normalizedActorRole } : {}),
-      ...(normalizedResult ? { result: normalizedResult as NonNullable<SupervisorAuditActivitiesQuery['result']> } : {}),
+      ...(normalizedReportNumber ? {
+        reportNumber: normalizedReportNumber,
+      } : {}),
+      ...(normalizedEventCode ? {
+        eventCode: normalizedEventCode,
+      } : {}),
+      ...(normalizedActorRole ? {
+        actorRole: normalizedActorRole,
+      } : {}),
+      ...(normalizedResult
+        ? {
+          result:
+            normalizedResult as NonNullable<
+              SupervisorAuditActivitiesQuery['result']
+            >,
+        }
+        : {}),
     };
-    return this.audit.list(internalActor(request, this.identity), query);
+    return this.audit.list(
+      internalActor(request, this.identity),
+      query,
+    );
   }
 }

@@ -74,38 +74,63 @@ const statusByCode: Record<string, HttpStatus> = {
 
 @Catch()
 export class ApiErrorFilter implements ExceptionFilter {
+  /**
+   * Turns an exception into the API error response returned to the caller.
+   */
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
     const request = context.getRequest<RequestWithId>();
     const isDomainError = exception instanceof DomainError;
-    const isInvalidDatabaseInput = typeof exception === 'object' && exception !== null && 'code' in exception && ['22P02', '22003', '22007', '22008'].includes(String(exception.code));
+    const isInvalidDatabaseInput =
+      typeof exception === 'object' &&
+      exception !== null &&
+      'code' in exception &&
+      [
+        '22P02',
+        '22003',
+        '22007',
+        '22008',
+      ].includes(String(exception.code));
     const isHttpException = exception instanceof HttpException;
-    const code = isInvalidDatabaseInput ? 'VALIDATION_ERROR' : isDomainError
-      ? exception.code
-      : isHttpException && exception.getStatus() === HttpStatus.NOT_FOUND
-        ? 'ROUTE_NOT_FOUND'
+    const code = isInvalidDatabaseInput
+      ? 'VALIDATION_ERROR'
+      : isDomainError
+        ? exception.code
+        : isHttpException &&
+          exception.getStatus() === HttpStatus.NOT_FOUND
+          ? 'ROUTE_NOT_FOUND'
+          : isHttpException
+            ? 'HTTP_ERROR'
+            : 'INTERNAL_ERROR';
+    const message = isInvalidDatabaseInput
+      ? 'Format identitas atau nilai permintaan tidak valid.'
+      : isDomainError
+        ? exception.message
+        : code === 'ROUTE_NOT_FOUND'
+          ? 'Rute tidak ditemukan.'
+          : 'Terjadi kesalahan pada layanan.';
+    const status = isInvalidDatabaseInput
+      ? HttpStatus.UNPROCESSABLE_ENTITY
+      : isDomainError
+        ? (statusByCode[code] ?? HttpStatus.UNPROCESSABLE_ENTITY)
         : isHttpException
-          ? 'HTTP_ERROR'
-          : 'INTERNAL_ERROR';
-    const message = isInvalidDatabaseInput ? 'Format identitas atau nilai permintaan tidak valid.' : isDomainError
-      ? exception.message
-      : code === 'ROUTE_NOT_FOUND'
-        ? 'Rute tidak ditemukan.'
-        : 'Terjadi kesalahan pada layanan.';
-    const status = isInvalidDatabaseInput ? HttpStatus.UNPROCESSABLE_ENTITY : isDomainError
-      ? (statusByCode[code] ?? HttpStatus.UNPROCESSABLE_ENTITY)
-      : isHttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+          ? exception.getStatus()
+          : HttpStatus.INTERNAL_SERVER_ERROR;
 
-    const isPublicTracking = request.path.startsWith('/api/v1/public/tracking');
+    const isPublicTracking = request.path.startsWith(
+      '/api/v1/public/tracking',
+    );
     response.status(status).json({
       error: {
         code,
         message,
-        ...(!isPublicTracking ? { requestId: request.requestId ?? 'unknown' } : {}),
-        ...(isDomainError && exception.details ? { details: exception.details } : {}),
+        ...(!isPublicTracking ? {
+          requestId: request.requestId ?? 'unknown',
+        } : {}),
+        ...(isDomainError && exception.details ? {
+          details: exception.details,
+        } : {}),
       },
     });
   }

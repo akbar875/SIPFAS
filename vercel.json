@@ -9,7 +9,8 @@
     "admin": {
       "root": "apps/admin",
       "framework": "vite",
-      "buildCommand": "npm run build --workspace @sipfas/shared-types && npm run build -- --outDir dist/vercel/admin",
+      "buildCommand":
+        "npm run build -w @sipfas/shared-types && npm run build -- --outDir dist/vercel/admin",
       "outputDirectory": "dist/vercel",
       "routes": [
         { "handle": "filesystem" },

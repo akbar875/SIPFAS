@@ -1,12 +1,20 @@
 {$PILOT_DOMAIN} {
 	encode zstd gzip
+	# Assemble the CSP header from its directive groups.
+	vars {
+		base "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';"
+		img "img-src 'self' data: blob: https://tile.openstreetmap.org;"
+		conn "connect-src 'self' https://tile.openstreetmap.org;"
+		obj "worker-src 'self' blob:; object-src 'none'; base-uri 'self';"
+		form "frame-ancestors 'none'; form-action 'self'"
+	}
 	header {
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
 		Strict-Transport-Security "max-age=31536000"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		Content-Security-Policy `{vars.base} {vars.img} {vars.conn} {vars.obj} {vars.form}`
 		-Server
 	}
 	request_body {

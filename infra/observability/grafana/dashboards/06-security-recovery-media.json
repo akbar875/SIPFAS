@@ -14,7 +14,13 @@
       "title": "Tracking recovery activity",
       "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sum by (stage, result) (rate(sipfas_tracking_recovery_requests_total[5m]))", "legendFormat": "{{stage}} {{result}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (stage, result) (rate(sipfas_tracking_recovery_requests_total[5m]))",
+          "legendFormat": "{{stage}} {{result}}"
+        }
+      ]
     },
     {
       "id": 2,
@@ -22,7 +28,13 @@
       "title": "Media upload outcomes",
       "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sum by (purpose, result) (rate(sipfas_media_uploads_total[5m]))", "legendFormat": "{{purpose}} {{result}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (purpose, result) (rate(sipfas_media_uploads_total[5m]))",
+          "legendFormat": "{{purpose}} {{result}}"
+        }
+      ]
     },
     {
       "id": 3,
@@ -31,8 +43,16 @@
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 9 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
       "targets": [
-        { "refId": "A", "expr": "sum by (result) (rate(sipfas_tracking_recovery_sessions_total[5m]))", "legendFormat": "recovery session {{result}}" },
-        { "refId": "B", "expr": "sum by (result) (rate(sipfas_feedback_submissions_total[5m]))", "legendFormat": "feedback {{result}}" }
+        {
+          "refId": "A",
+          "expr": "sum by (result) (rate(sipfas_tracking_recovery_sessions_total[5m]))",
+          "legendFormat": "recovery session {{result}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (result) (rate(sipfas_feedback_submissions_total[5m]))",
+          "legendFormat": "feedback {{result}}"
+        }
       ]
     }
   ]

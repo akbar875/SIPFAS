@@ -1,6 +1,13 @@
 import { useCallback, useState } from 'react';
 
-export type BrowserLocationState = 'idle' | 'requesting' | 'success' | 'denied' | 'unavailable' | 'timeout' | 'error';
+export type BrowserLocationState =
+  | 'idle'
+  | 'requesting'
+  | 'success'
+  | 'denied'
+  | 'unavailable'
+  | 'timeout'
+  | 'error';
 
 export type BrowserLocation = {
   latitude: number;
@@ -8,13 +15,17 @@ export type BrowserLocation = {
   accuracyMeters: number;
 };
 
+/** Manages browser geolocation. */
 export function useBrowserGeolocation(): {
   state: BrowserLocationState;
   location: BrowserLocation | null;
   requestLocation: () => void;
 } {
   const [state, setState] = useState<BrowserLocationState>('idle');
-  const [location, setLocation] = useState<BrowserLocation | null>(null);
+  const [
+    location,
+    setLocation,
+  ] = useState<BrowserLocation | null>(null);
 
   const requestLocation = useCallback(() => {
     if (!('geolocation' in navigator)) {
@@ -49,5 +60,9 @@ export function useBrowserGeolocation(): {
     );
   }, []);
 
-  return { state, location, requestLocation };
+  return {
+    state,
+    location,
+    requestLocation,
+  };
 }

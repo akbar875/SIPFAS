@@ -1,26 +1,56 @@
-import { Body, Controller, Headers, Post, Req } from '@nestjs/common';
-import { ValidationError, type Locale } from '@sipfas/shared-types';
-import { ReverseGeocodeService, riskBucketFromIp } from '@sipfas/report-service';
+import {
+  Body,
+  Controller,
+  Headers,
+  Post,
+  Req,
+} from '@nestjs/common';
+import {
+  ValidationError,
+  type Locale,
+} from '@sipfas/shared-types';
+import {
+  ReverseGeocodeService,
+  riskBucketFromIp,
+} from '@sipfas/report-service';
 import type { Request } from 'express';
 import { requestId, readBodyRecord } from './admin-auth.js';
 
-function strictKeys(value: Record<string, unknown>, allowed: readonly string[]): void {
-  const unknown = Object.keys(value).find((key) => !allowed.includes(key));
-  if (unknown) throw new ValidationError(`Field ${unknown} tidak dikenali.`);
+/** Validates strict keys input used by public geocoding. */
+function strictKeys(
+  value: Record<string, unknown>,
+  allowed: readonly string[],
+): void {
+  const unknown = Object.keys(value).find(
+    (key) => !allowed.includes(key),
+  );
+  if (unknown) throw new ValidationError(
+    `Field ${unknown} tidak dikenali.`,
+  );
 }
 
-function requiredCoordinate(value: unknown, field: string): number {
+/** Validates a required coordinate value. */
+function requiredCoordinate(
+  value: unknown,
+  field: string,
+): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new ValidationError(`${field} harus berupa angka valid.`);
   }
   return value;
 }
 
-function parseReverseRequest(value: unknown): { latitude: number; longitude: number; locale: Locale } {
+/** Parses reverse request. */
+function parseReverseRequest(value: unknown): {
+  latitude: number;
+  longitude: number;
+  locale: Locale;
+} {
   const body = readBodyRecord(value);
   strictKeys(body, ['latitude', 'longitude', 'locale']);
   const locale = body.locale;
-  if (locale !== 'id' && locale !== 'en') throw new ValidationError('locale harus berupa id atau en.');
+  if (locale !== 'id' && locale !== 'en')
+    throw new ValidationError('locale harus berupa id atau en.');
   return {
     latitude: requiredCoordinate(body.latitude, 'latitude'),
     longitude: requiredCoordinate(body.longitude, 'longitude'),
@@ -30,8 +60,10 @@ function parseReverseRequest(value: unknown): { latitude: number; longitude: num
 
 @Controller('public/geocoding')
 export class PublicGeocodingController {
+  /** Provides the services used by the public geocoding endpoints. */
   constructor(private readonly geocoding: ReverseGeocodeService) {}
 
+  /** Resolves an address for public geocoding through its HTTP endpoint. */
   @Post('reverse')
   async reverse(
     @Req() request: Request,
@@ -42,7 +74,13 @@ export class PublicGeocodingController {
       throw new ValidationError('Request geocoding terlalu besar.');
     }
     const input = parseReverseRequest(body);
-    const result = await this.geocoding.execute(input, riskBucketFromIp(request.ip ?? request.socket.remoteAddress));
-    return { data: result, meta: { requestId: requestId(request) } };
+    const result = await this.geocoding.execute(
+      input,
+      riskBucketFromIp(request.ip ?? request.socket.remoteAddress),
+    );
+    return {
+      data: result,
+      meta: { requestId: requestId(request) },
+    };
   }
 }

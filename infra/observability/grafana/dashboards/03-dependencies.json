@@ -15,7 +15,10 @@
       "gridPos": { "h": 7, "w": 8, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
       "targets": [{ "refId": "A", "expr": "sum(sipfas_dependency_up)" }],
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "orientation": "auto" }
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "orientation": "auto"
+      }
     },
     {
       "id": 2,
@@ -23,7 +26,9 @@
       "title": "Dependency health",
       "gridPos": { "h": 9, "w": 16, "x": 8, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sipfas_dependency_up", "legendFormat": "{{dependency}}" }]
+      "targets": [
+        { "refId": "A", "expr": "sipfas_dependency_up", "legendFormat": "{{dependency}}" }
+      ]
     },
     {
       "id": 3,
@@ -31,7 +36,14 @@
       "title": "Dependency operation outcomes",
       "gridPos": { "h": 9, "w": 24, "x": 0, "y": 9 },
       "datasource": { "type": "prometheus", "uid": "sipfas-prometheus" },
-      "targets": [{ "refId": "A", "expr": "sum by (dependency, operation, result) (rate(sipfas_dependency_operations_total[5m]))", "legendFormat": "{{dependency}}/{{operation}} {{result}}" }]
+      "targets": [
+        {
+          "refId": "A",
+          "expr":
+            "sum by (dependency, operation, result) (rate(sipfas_dependency_operations_total[5m]))",
+          "legendFormat": "{{dependency}}/{{operation}} {{result}}"
+        }
+      ]
     }
   ]
 }

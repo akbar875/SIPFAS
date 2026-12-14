@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { SerializedAsyncLock, SlidingWindowRateLimiter } from '../src/request-rate-limiter.js';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import {
+  SerializedAsyncLock,
+  SlidingWindowRateLimiter,
+} from '../src/request-rate-limiter.js';
 
 describe('request hardening primitives', () => {
   it('enforces a bounded sliding window and expires attempts', () => {
@@ -23,6 +30,13 @@ describe('request hardening primitives', () => {
       order.push('second-end');
     });
     await Promise.all([first, second]);
-    expect(order).toEqual(['first-start', 'first-end', 'second-start', 'second-end']);
+    expect(order).toEqual(
+      [
+        'first-start',
+        'first-end',
+        'second-start',
+        'second-end',
+      ],
+    );
   });
 });

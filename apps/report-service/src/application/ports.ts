@@ -1,8 +1,24 @@
-import type { EventEnvelope, PublicReportDto } from '@sipfas/shared-types';
-import type { Report, ReportSnapshot } from '../domain/report.js';
-import type { PublicReportFollowUp, PublicReportFollowUpSnapshot } from '../domain/public-report-follow-up.js';
-import type { TimelineEventSnapshot, WorkSubmission, WorkSubmissionSnapshot } from '../domain/report-workflow.js';
-import type { PublicReportFeedback, PublicReportFeedbackSnapshot } from '../domain/public-report-feedback.js';
+import type {
+  EventEnvelope,
+  PublicReportDto,
+} from '@sipfas/shared-types';
+import type {
+  Report,
+  ReportSnapshot,
+} from '../domain/report.js';
+import type {
+  PublicReportFollowUp,
+  PublicReportFollowUpSnapshot,
+} from '../domain/public-report-follow-up.js';
+import type {
+  TimelineEventSnapshot,
+  WorkSubmission,
+  WorkSubmissionSnapshot,
+} from '../domain/report-workflow.js';
+import type {
+  PublicReportFeedback,
+  PublicReportFeedbackSnapshot,
+} from '../domain/public-report-feedback.js';
 
 export interface ReportRepository {
   findById(id: string): Promise<Report | null>;
@@ -16,10 +32,16 @@ export interface ReporterContactLookupRecord {
   phoneLookupHash: string;
 }
 
-/** Lookup index menyimpan HMAC kontak saja, tidak pernah menyimpan email/nomor mentah. */
+/**
+ * Lookup index menyimpan HMAC kontak saja, tidak pernah menyimpan
+ * email/nomor mentah.
+ */
 export interface ReporterContactLookupRepository {
   save(record: ReporterContactLookupRecord): Promise<void>;
-  findReportIds(channel: 'EMAIL' | 'PHONE', lookupHash: string): Promise<string[]>;
+  findReportIds(
+    channel: 'EMAIL' | 'PHONE',
+    lookupHash: string,
+  ): Promise<string[]>;
 }
 
 export interface IdempotencyRecord {
@@ -94,9 +116,13 @@ export interface FollowUpSubmissionRecord {
 
 export interface PublicReportFollowUpRepository {
   findByReportId(reportId: string): Promise<PublicReportFollowUp[]>;
-  findLatestByReportId(reportId: string): Promise<PublicReportFollowUp | null>;
+  findLatestByReportId(
+    reportId: string,
+  ): Promise<PublicReportFollowUp | null>;
   save(followUp: PublicReportFollowUp): Promise<void>;
-  findSubmissionByKey(key: string): Promise<FollowUpSubmissionRecord | null>;
+  findSubmissionByKey(
+    key: string,
+  ): Promise<FollowUpSubmissionRecord | null>;
   saveSubmission(record: FollowUpSubmissionRecord): Promise<void>;
 }
 
@@ -111,14 +137,18 @@ export interface PublicFeedbackSubmissionRecord {
 
 export interface PublicReportFeedbackRepository {
   findById(id: string): Promise<PublicReportFeedback | null>;
-  findByWorkSubmissionId(workSubmissionId: string): Promise<PublicReportFeedback | null>;
+  findByWorkSubmissionId(
+    workSubmissionId: string,
+  ): Promise<PublicReportFeedback | null>;
   findByReportId(reportId: string): Promise<PublicReportFeedback[]>;
   findAll(): Promise<PublicReportFeedback[]>;
   save(feedback: PublicReportFeedback): Promise<void>;
 }
 
 export interface ReportTransaction {
-  dynamicState?: { load(): Promise<unknown>; save(snapshot: unknown): Promise<void> };
+  dynamicState?: { load(): Promise<unknown>; save(
+    snapshot: unknown,
+  ): Promise<void> };
   reports: ReportRepository;
   reporterContacts: ReporterContactLookupRepository;
   idempotency: IdempotencyRepository;
@@ -136,7 +166,9 @@ export interface ReportTransaction {
 }
 
 export interface ReportUnitOfWork {
-  execute<T>(work: (transaction: ReportTransaction) => Promise<T>): Promise<T>;
+  execute<T>(
+    work: (transaction: ReportTransaction) => Promise<T>,
+  ): Promise<T>;
 }
 
 export interface Clock {
@@ -156,18 +188,28 @@ export interface ReporterContactLookupHasher {
   hashPhone(phone: string): string;
 }
 
+/** Resolves snapshot report for ports. */
 export function snapshotReport(report: Report): ReportSnapshot {
   return report.toSnapshot();
 }
 
-export function snapshotPublicReportFollowUp(followUp: PublicReportFollowUp): PublicReportFollowUpSnapshot {
+/** Resolves snapshot public report follow up for ports. */
+export function snapshotPublicReportFollowUp(
+  followUp: PublicReportFollowUp,
+): PublicReportFollowUpSnapshot {
   return followUp.toSnapshot();
 }
 
-export function snapshotWorkSubmission(submission: WorkSubmission): WorkSubmissionSnapshot {
+/** Resolves snapshot work submission for ports. */
+export function snapshotWorkSubmission(
+  submission: WorkSubmission,
+): WorkSubmissionSnapshot {
   return submission.toSnapshot();
 }
 
-export function snapshotPublicReportFeedback(feedback: PublicReportFeedback): PublicReportFeedbackSnapshot {
+/** Resolves snapshot public report feedback for ports. */
+export function snapshotPublicReportFeedback(
+  feedback: PublicReportFeedback,
+): PublicReportFeedbackSnapshot {
   return feedback.toSnapshot();
 }
