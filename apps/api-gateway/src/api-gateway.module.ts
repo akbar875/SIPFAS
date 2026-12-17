@@ -46,6 +46,7 @@ import {
 import {
   FileSystemPrivateObjectStorage,
   InMemoryPrivateObjectStorage,
+  PostgreSqlMediaContentRepository,
   PostgreSqlMediaObjectRepository,
   ValidateAndStoreMediaService,
 } from '@sipfas/media-service';
@@ -232,11 +233,12 @@ const fileStorage = process.env.OBJECT_STORAGE_PATH
     process.env.OBJECT_STORAGE_PATH,
   )
   : null;
+const MediaRepository = runtimeConfiguration.storeMediaInDatabase
+  ? PostgreSqlMediaContentRepository
+  : PostgreSqlMediaObjectRepository;
 const mediaRuntime = new ValidateAndStoreMediaService(
   fileStorage ?? new InMemoryPrivateObjectStorage(),
-  ...(sqlExecutor ? ([new PostgreSqlMediaObjectRepository(
-    sqlExecutor,
-  )] as const) : []),
+  sqlExecutor ? new MediaRepository(sqlExecutor) : undefined,
 );
 const notificationStore = sqlExecutor
   ? new PostgreSqlNotificationStore(sqlExecutor)

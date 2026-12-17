@@ -46,14 +46,83 @@ Phase 1 yang sudah disiapkan:
 
 ## Deployment di Vercel
 
-Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.json](vercel.json)
+Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.mjs](vercel.mjs)
 mendefinisikan service `web` di `/` dan `admin` di `/admin/`. Halaman login
 petugas dapat dibuka di `/admin/login`.
 
-Deployment ini menyediakan tampilan kedua portal. Jalur `/api/v1/*` mengembalikan
-HTTP 503 karena API tidak ikut deploy. Login petugas, kirim laporan, unggah foto, dan
-tracking memerlukan backend. Gunakan `npm run dev` untuk menguji alur lengkap dengan
-backend lokal.
+Atur `SIPFAS_API_ORIGIN` di proyek Vercel ke origin HTTPS API Gateway SIPFAS
+yang sudah berjalan, lalu redeploy. Portal meneruskan `/api/v1/*` ke API
+tersebut melalui domain yang sama. Atur `WEB_ORIGIN` dan `ADMIN_ORIGIN` di
+backend ke origin portal Vercel. Gunakan akun internal yang terdaftar di
+backend. Tanpa origin API yang dikonfigurasi, endpoint tetap menjawab HTTP 503.
+
+### Pilot dengan backend di VM gratis
+
+Gunakan satu VM Linux ARM64 OCI Ampere A1 Always Free jika kapasitas tersedia
+di region akun. Vercel tetap melayani portal dan meneruskan `/api/v1` ke VM
+melalui HTTPS. Di VM, jalankan API Gateway, Caddy, dan PostgreSQL dengan
+PostGIS. Port PostgreSQL dan API Gateway berada di jaringan Docker privat.
+
+1. Arahkan DNS host API ke IP VM dan buka port HTTPS dan HTTP untuk Caddy.
+   Ikuti [panduan pilot](deliverables/Kesiapan_Pilot_Admin_SIPFAS.md) untuk
+   menyiapkan berkas konfigurasi, akun, MFA, dan backup. Isi `PILOT_DOMAIN`
+   dengan hostname API. Isi `WEB_ORIGIN` dan `ADMIN_ORIGIN` dengan
+   `https://sipfas.vercel.app`. Simpan berkas privat di luar repo.
+2. Jalankan Compose dari root repo. Untuk VM ARM64 gunakan volume baru.
+   Untuk memindahkan database lama, gunakan dump dan restore yang teruji.
+
+   ```sh
+   pilot() {
+     docker compose --env-file /srv/sipfas/private/pilot.env \
+       -f infra/compose.pilot.yaml -f infra/compose.pilot.arm64.yaml "$@"
+   }
+   pilot up -d --build postgres
+   pilot --profile maintenance run --rm --build migrate
+   pilot up -d --build --wait api frontend
+   ```
+
+3. Pasang origin HTTPS VM sebagai `SIPFAS_API_ORIGIN` di Vercel. Di lingkungan
+   uji, periksa login dan alur laporan dari portal hingga lampiran bisa dibaca
+   kembali. Uji juga foto mendekati batas 5 MB melalui domain Vercel.
+   Selesaikan persetujuan katalog, cakupan, dan uji rilis sebelum membuka
+   penerimaan laporan publik.
+
+Overlay ARM64 mengaktifkan `MEDIA_STORAGE=postgres`. Mode ini menyimpan foto
+yang sudah divalidasi dan dibersihkan sebagai `BYTEA` di
+`media_objects.image_bytes` bersama metadata privat. Foto lama tetap dibaca
+dari direktori media aslinya. Pertahankan direktori itu dan volume database
+serta simpan backup terenkripsi di luar VM. Foto baru ikut dalam dump
+PostgreSQL. Pantau kuota disk sesuai volume laporan yang masuk.
+
+Untuk VM Linux x86-64, gunakan `infra/compose.pilot.yaml` saja dan atur
+`MEDIA_STORAGE=postgres` di konfigurasi privat yang dibaca Compose.
+
+### Pilot dengan Supabase dan API Gateway terpisah
+
+Gunakan proyek Supabase baru. Jalankan [inisialisasi database](infra/init-supabase-db.sql)
+dari `psql` dengan koneksi administrator dan dua rahasia yang berbeda di
+`SIPFAS_MIGRATION_PASSWORD` serta `SIPFAS_RUNTIME_PASSWORD`. Skrip menyiapkan
+PostGIS dan skema privat `sipfas`. Biarkan skema tersebut di luar daftar
+**Exposed schemas** pada Data API.
+
+Gunakan koneksi langsung atau **Session pooler** dengan TLS. Dalam Session
+pooler, nama pengguna memakai format `sipfas_migrator.<project-ref>` dan
+`sipfas_app.<project-ref>`. Untuk memverifikasi sertifikat server, unduh CA
+resmi dari pengaturan database Supabase dan arahkan `NODE_EXTRA_CA_CERTS`
+ke file CA tersebut sebelum menjalankan migrasi maupun API Gateway.
+Jalankan migrasi satu kali dengan akun migrator
+melalui `npm run db:migrate` dari build API. Gunakan akun `sipfas_app` untuk
+`DATABASE_URL` saat menjalankan satu instance API Gateway dari
+`infra/Dockerfile.api-gateway` pada penyedia kontainer. Siapkan konfigurasi
+produksi privat seperti pada panduan pilot, termasuk identitas, MFA, dan
+resource petugas. Arahkan `OBJECT_STORAGE_PATH` ke direktori privat absolut
+yang bisa ditulis oleh pengguna kontainer.
+
+Aktifkan `MEDIA_STORAGE=postgres` untuk menyimpan foto baru bersama data
+laporan. Cadangkan database dan pantau batas penyimpanan paket Free. Pasang
+origin HTTPS API Gateway sebagai `SIPFAS_API_ORIGIN` pada Vercel, lalu uji
+login ketiga peran dan unggah foto di lingkungan uji sebelum membuka akses
+publik.
 
 ## Menjalankan aplikasi
 
@@ -72,6 +141,14 @@ Local development berjalan sebagai tiga boundary terpisah:
 - Dari public web, link `Login petugas` memakai `/admin/login` dan diteruskan ke portal internal di port 3001.
 - Jika hanya ingin memakai satu alamat frontend, buka `http://localhost:3002/admin/login`; alamat ini diteruskan ke portal internal.
 - API Gateway: `http://localhost:3000/api/v1` — port 3000 bukan halaman web/UI.
+
+Untuk membuat akun demo, jalankan `npm run build` lalu
+`node scripts/create-demo-staff.mjs instansi`. Ini membuat 10 petugas per
+instansi serta akun admin dan supervisor demo. Gunakan `bidang` untuk 10
+petugas per bidang atau `total` untuk 10 petugas total. Jalankan
+`npm run dev -- --demo-staff DIREKTORI` dengan direktori yang ditampilkan.
+`credentials.json` di dalam direktori itu berisi akun demo lokal. Mode ini
+memakai penyimpanan sementara di localhost.
 
 Pada portal development (`npm run dev`), pemulihan melalui email/nomor telepon
 langsung membuka informasi laporan yang cocok; jika ada beberapa laporan, pilih

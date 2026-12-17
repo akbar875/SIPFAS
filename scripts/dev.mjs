@@ -38,6 +38,27 @@ const backendWorkspaces = [
 ];
 const devPorts = [3000, 3001, 3002];
 const devHost = process.env.HOST ?? '127.0.0.1';
+const demoStaffFlag = process.argv.indexOf('--demo-staff', 2);
+const demoStaffPath = demoStaffFlag === -1
+  ? undefined : process.argv[demoStaffFlag + 1];
+const demoStaffDirectory = demoStaffPath
+  ? resolve(root, demoStaffPath) : null;
+if (demoStaffFlag !== -1) {
+  const environment = process.env.SIPFAS_ENVIRONMENT ??
+    process.env.NODE_ENV ?? 'development';
+  if (
+    !demoStaffDirectory || environment !== 'development' ||
+    !['127.0.0.1', 'localhost'].includes(devHost) ||
+    !['identities.json', 'field-resources.json'].every((file) =>
+      existsSync(resolve(demoStaffDirectory, file)),
+    )
+  ) {
+    throw new Error(
+      '--demo-staff memerlukan direktori roster demo, mode development, ' +
+        'dan host lokal.',
+    );
+  }
+}
 const startupTimeoutMs = readPositiveIntegerEnvironment(
   'DEV_STARTUP_TIMEOUT_MS',
   600_000,
@@ -233,6 +254,12 @@ async function assertDevelopmentPortsAvailable() {
       occupied.length === devPorts.length &&
       (await isSipfasStackRunning())
     ) {
+      if (demoStaffDirectory) {
+        throw new Error(
+          'Hentikan server SIPFAS yang sedang berjalan untuk memakai ' +
+            'roster demo ini.',
+        );
+      }
       console.log(
         'SIPFAS sudah berjalan di http://localhost:3001/admin/login',
       );
@@ -267,8 +294,20 @@ for (const workspace of backendWorkspaces) {
 
 // Another launcher may have started while TypeScript was building.
 await assertDevelopmentPortsAvailable();
+if (demoStaffDirectory) {
+  console.log('Roster demo memakai penyimpanan sementara di localhost.');
+  Object.assign(process.env, {
+    DATABASE_URL: '',
+    DATABASE_REQUIRED: 'false',
+    OBJECT_STORAGE_REQUIRED: 'false',
+    OBJECT_STORAGE_PATH: '',
+    RUN_DATABASE_MIGRATIONS: 'false',
+    INTERNAL_IDENTITIES_FILE: resolve(demoStaffDirectory, 'identities.json'),
+    FIELD_RESOURCES_FILE: resolve(demoStaffDirectory, 'field-resources.json'),
+  });
+}
 try {
-  await ensureLocalPostgreSql();
+  if (!demoStaffDirectory) await ensureLocalPostgreSql();
 } catch (error) {
   const environment =
     process.env.SIPFAS_ENVIRONMENT ??

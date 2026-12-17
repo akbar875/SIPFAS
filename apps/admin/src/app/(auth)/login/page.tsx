@@ -35,15 +35,16 @@ export default function AdminLoginPage() {
       );
       window.location.assign('/admin/dashboard');
     } catch (error) {
-      if (
-        error instanceof ApiClientError &&
-          error.code === 'ADMIN_MFA_REQUIRED'
-      )
-        setMfaRequired(true);
+      if (error instanceof ApiClientError) {
+        if (error.code === 'ADMIN_MFA_REQUIRED') setMfaRequired(true);
+        if (![502, 503, 504].includes(error.status)) {
+          setServerError(error.message);
+          return;
+        }
+      }
       setServerError(
-        error instanceof Error
-          ? error.message
-          : 'Login tidak dapat diproses.',
+        'Layanan masuk SIPFAS sedang tidak tersedia. ' +
+          'Coba lagi atau hubungi pengelola sistem.',
       );
     }
   }

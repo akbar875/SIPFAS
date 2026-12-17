@@ -1,5 +1,8 @@
 import { DataSource } from 'typeorm';
 import {
+  StoreMediaContent1880000000000,
+} from './migrations/1880000000000-StoreMediaContent.js';
+import {
   CreateMfaReplayProtection1870000000000,
 } from './migrations/1870000000000-CreateMfaReplayProtection.js';
 import {
@@ -71,6 +74,7 @@ export function createReportDataSource(): DataSource {
       HardenTrackingSessions1840000000000,
       AddPublicFeedbackPhoto1850000000000,
       CreateAdminOperations1860000000000,
+      StoreMediaContent1880000000000,
     ],
     synchronize: false,
     migrationsRun: false,

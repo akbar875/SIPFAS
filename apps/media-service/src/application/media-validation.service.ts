@@ -46,6 +46,8 @@ export interface MediaObjectRepository {
     limit: number,
   ): Promise<MediaObject[]>;
   save(object: MediaObject): Promise<void>;
+  saveUpload?(object: MediaObject, bytes: Uint8Array): Promise<void>;
+  readContent?(mediaId: string): Promise<Uint8Array | null>;
   deleteIfUnattached(mediaId: string): Promise<boolean>;
 }
 
@@ -246,11 +248,6 @@ export class ValidateAndStoreMediaService {
     }/upload.${
       mimeType === 'image/jpeg' ? 'jpg' : mimeType.slice(6)
     }`;
-    await this.storage.put(
-      objectPath,
-      sanitizedBytes,
-      mimeType,
-    );
     const object = {
       mediaId,
       purpose: upload.purpose,
@@ -263,7 +260,12 @@ export class ValidateAndStoreMediaService {
       quarantinedAt: null,
       createdAt: new Date(this.now()).toISOString(),
     };
-    await this.objects.save(object);
+    if (this.objects.saveUpload) {
+      await this.objects.saveUpload(object, sanitizedBytes);
+    } else {
+      await this.storage.put(objectPath, sanitizedBytes, mimeType);
+      await this.objects.save(object);
+    }
     return object;
   }
 
@@ -438,7 +440,7 @@ export class ValidateAndStoreMediaService {
     if (
       !object || object.deletedAt || object.quarantinedAt
     ) return null;
-    const bytes = await this.storage.get(object.objectPath);
+    const bytes = await this.readContent(object);
     return bytes ? { mimeType: object.mimeType, bytes } : null;
   }
 
@@ -459,8 +461,14 @@ export class ValidateAndStoreMediaService {
       object.quarantinedAt
     )
       return null;
-    const bytes = await this.storage.get(object.objectPath);
+    const bytes = await this.readContent(object);
     return bytes ? { mimeType: object.mimeType, bytes } : null;
+  }
+
+  /** Reads private bytes from PostgreSQL or the original file storage. */
+  private async readContent(object: MediaObject): Promise<Uint8Array | null> {
+    const content = await this.objects.readContent?.(object.mediaId);
+    return content ?? this.storage.get(object.objectPath);
   }
 
   /** Cleans up expired temporary uploads. */
@@ -530,6 +538,15 @@ export class PostgreSqlMediaObjectRepository implements MediaObjectRepository {
    */
   constructor(private readonly database: SqlExecutor) {}
 
+  /** Loads image bytes only when an authorized media read requests them. */
+  async readContent(mediaId: string): Promise<Uint8Array | null> {
+    const rows = (await this.database.query(
+      'SELECT image_bytes FROM media_objects WHERE media_id = ?',
+      [mediaId],
+    )) as Array<{ image_bytes: Buffer | null }>;
+    return rows[0]?.image_bytes ?? null;
+  }
+
   /** Looks up postgre SQL media object records by ID. */
   async findById(mediaId: string): Promise<MediaObject | null> {
     const rows = (await this.database.query(
@@ -585,12 +602,20 @@ export class PostgreSqlMediaObjectRepository implements MediaObjectRepository {
 
   /** Saves postgre SQL media object data in the repository. */
   async save(object: MediaObject): Promise<void> {
+    await this.writeObject(object, null);
+  }
+
+  /** Writes content on insert and retains it when metadata is updated. */
+  protected async writeObject(
+    object: MediaObject,
+    content: Buffer | null,
+  ): Promise<void> {
     await this.database.query(
       `
         INSERT INTO media_objects (
           media_id, purpose, mime_type, object_path, size_bytes, owner_id,
-          attached_report_id, deleted_at, quarantined_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          attached_report_id, deleted_at, quarantined_at, image_bytes
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (media_id) DO UPDATE SET
           purpose = EXCLUDED.purpose, mime_type = EXCLUDED.mime_type,
             object_path =
@@ -611,6 +636,7 @@ export class PostgreSqlMediaObjectRepository implements MediaObjectRepository {
         object.attachedReportId,
         object.deletedAt ?? null,
         object.quarantinedAt ?? null,
+        content,
       ],
     );
   }
@@ -627,6 +653,14 @@ export class PostgreSqlMediaObjectRepository implements MediaObjectRepository {
       [mediaId],
     )) as Array<Record<string, unknown>>;
     return result.length > 0;
+  }
+}
+
+export class PostgreSqlMediaContentRepository
+  extends PostgreSqlMediaObjectRepository {
+  /** Inserts sanitized image bytes and metadata in a single SQL statement. */
+  async saveUpload(object: MediaObject, bytes: Uint8Array): Promise<void> {
+    await this.writeObject(object, Buffer.from(bytes));
   }
 }
 

@@ -1,0 +1,12 @@
+# Use with compose.pilot.yaml on an ARM64 host with a fresh database volume.
+services:
+  postgres:
+    image: sipfas-postgis:17-arm64
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.postgis-arm64
+
+  api:
+    environment:
+      MEDIA_STORAGE: postgres

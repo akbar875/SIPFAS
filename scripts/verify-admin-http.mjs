@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
+import pg from 'pg';
 import { verifyReadLoad } from './verify-read-load.mjs';
 mkdirSync('.tmp', { recursive: true });
 const portServer = createServer();
@@ -47,6 +48,7 @@ const environment = {
 };
 for (const key of [
   'DATABASE_URL',
+  'MEDIA_STORAGE',
   'OBJECT_STORAGE_PATH',
   'INTERNAL_IDENTITIES_FILE',
   'FIELD_RESOURCES_FILE',
@@ -60,6 +62,11 @@ for (const key of [
 const databaseFlag = process.argv.indexOf('--postgres-config');
 const postgres =
   databaseFlag !== -1 || process.argv.includes('--postgres');
+const databaseMedia = process.argv.includes('--media-postgres');
+assert(
+  !databaseMedia || postgres,
+  '--media-postgres membutuhkan verifikasi PostgreSQL.',
+);
 if (postgres) {
   const value =
     databaseFlag === -1
@@ -81,6 +88,7 @@ if (postgres) {
     CONTACT_LOOKUP_HMAC_SECRET: randomBytes(32).toString('hex'),
     RECOVERY_CODE_HMAC_SECRET: randomBytes(32).toString('hex'),
   });
+  if (databaseMedia) environment.MEDIA_STORAGE = 'postgres';
   writeFileSync(
     '.tmp/http-postgres-runtime.env',
     `TEST_DATABASE_URL=${
@@ -149,6 +157,39 @@ async function call(
     cookie: response.headers.get('set-cookie')?.split(';')[0],
     headers: response.headers,
   };
+}
+
+/** Verifies that the protected attachment is linked to SQL image bytes. */
+async function verifyDatabasePhoto(reportId, mediaId, cookie) {
+  const client = new pg.Client({
+    connectionString: environment.DATABASE_URL,
+  });
+  await client.connect();
+  try {
+    const result = await client.query(
+      'SELECT attached_report_id, size_bytes, image_bytes ' +
+        'FROM media_objects WHERE media_id = $1',
+      [mediaId],
+    );
+    const row = result.rows[0];
+    assert.equal(row?.attached_report_id, reportId);
+    assert(Buffer.isBuffer(row.image_bytes));
+    assert.equal(row.image_bytes.length, Number(row.size_bytes));
+    const response = await fetch(
+      `${base}/api/v1/internal/media/reports/${reportId}/media/${mediaId}`,
+      { headers: { Cookie: cookie }, signal: AbortSignal.timeout(5000) },
+    );
+    assert.equal(response.status, 200);
+    const attachment = await response.json();
+    assert.equal(attachment.mimeType, 'image/png');
+    assert.deepEqual(
+      Buffer.from(attachment.bytesBase64, 'base64'),
+      row.image_bytes,
+    );
+    checks++;
+  } finally {
+    await client.end();
+  }
 }
 try {
   let ready = false;
@@ -403,6 +444,7 @@ try {
     },
   );
   await call('/public/tracking/report', { status: 401 });
+  if (databaseMedia) await verifyDatabasePhoto(reportId, initialPhoto, cookie);
   await call(`/admin/reports/${reportId}/verify`, {
     cookie,
     method: 'POST',

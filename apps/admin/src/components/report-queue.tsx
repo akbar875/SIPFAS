@@ -28,6 +28,7 @@ export function ReportQueue({
       filter,
       focus,
     ),
+    refetchInterval: 30_000,
     retry: false,
   });
   return (

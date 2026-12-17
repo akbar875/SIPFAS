@@ -8,6 +8,7 @@ import {
   vi,
 } from 'vitest';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -21,6 +22,7 @@ import {
 import {
   AdminDashboard,
 } from '../src/features/dashboard/admin-dashboard';
+import { ReportQueue } from '../src/components/report-queue';
 import * as api from '../src/lib/api-client';
 import type { AdminDashboardDto } from '@sipfas/shared-types';
 
@@ -30,9 +32,11 @@ vi.mock('../src/lib/api-client', () => ({
   getSupervisorDashboard: vi.fn(),
   getOfficerDashboard: vi.fn(),
   getAdminFeedbackSummary: vi.fn(),
+  getReportQueue: vi.fn(),
 }));
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.resetAllMocks();
 });
 const values: AdminDashboardDto = {
@@ -136,5 +140,31 @@ describe('role dashboard', () => {
     );
     expect(api.getSupervisorDashboard).toHaveBeenCalledTimes(2);
     expect(screen.getAllByText('—').length).toBe(2);
+  });
+});
+
+describe('report queue refresh', () => {
+  it('refreshes the active task list without manual navigation', async () => {
+    vi.useFakeTimers();
+    const queue = { items: [], page: 1, pageSize: 20, total: 0 };
+    vi.mocked(api.getReportQueue).mockResolvedValue(queue);
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <ReportQueue initialFilter="active" />
+      </QueryClientProvider>,
+    );
+
+    await act(async () => vi.advanceTimersByTimeAsync(1));
+    expect(api.getReportQueue).toHaveBeenCalledOnce();
+
+    await act(async () => vi.advanceTimersByTimeAsync(30_000));
+    expect(api.getReportQueue).toHaveBeenCalledTimes(2);
+    expect(api.getReportQueue).toHaveBeenLastCalledWith(
+      1,
+      '',
+      'active',
+      undefined,
+    );
   });
 });

@@ -13,6 +13,7 @@ export interface RuntimeConfiguration {
   environment: 'development' | 'test' | 'staging' | 'production';
   databaseRequired: boolean;
   objectStorageRequired: boolean;
+  storeMediaInDatabase: boolean;
   identityRequired: boolean;
   trackingRequired: boolean;
   redisRequired: boolean;
@@ -40,6 +41,7 @@ export function validateRuntimeConfiguration(
       'OBJECT_STORAGE_REQUIRED',
       name === 'production',
     ),
+    storeMediaInDatabase: environment.MEDIA_STORAGE === 'postgres',
     identityRequired: required(
       environment,
       'IDENTITY_REQUIRED',
@@ -62,7 +64,14 @@ export function validateRuntimeConfiguration(
     ),
   };
 
-  if (configuration.databaseRequired)
+  if (
+    environment.MEDIA_STORAGE !== undefined &&
+    !['filesystem', 'postgres'].includes(environment.MEDIA_STORAGE)
+  ) {
+    throw new Error('MEDIA_STORAGE harus filesystem atau postgres.');
+  }
+
+  if (configuration.databaseRequired || configuration.storeMediaInDatabase)
     assertUrl(environment.DATABASE_URL, 'DATABASE_URL', [
       'postgres:',
       'postgresql:',
