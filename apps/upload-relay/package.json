@@ -1,0 +1,5 @@
+{
+  "name": "sipfas-upload-relay",
+  "private": true,
+  "type": "module"
+}

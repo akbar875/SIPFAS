@@ -10,7 +10,7 @@ function failure(status, code, message) {
   });
 }
 
-/** Forwards a same-origin officer photo to the API for validation and storage. */
+/** Sends a same-origin officer photo to the API for validation and storage. */
 export async function POST(request) {
   const origin = request.headers.get('origin');
   if (new URL(request.url).origin !== portalOrigin || origin !== portalOrigin) {

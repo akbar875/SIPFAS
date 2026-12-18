@@ -749,7 +749,7 @@ export function startHandling(reportId: string) {
 }
 
 /** Uploads work media. */
-export function uploadWorkMedia(
+export async function uploadWorkMedia(
   file: File,
   phase: WorkEvidencePhase,
 ) {
@@ -766,11 +766,17 @@ export function uploadWorkMedia(
     window.location.origin === 'https://sipfas.vercel.app' &&
     apiBaseUrl === '/api/v1' &&
     file.size <= 4_400_000;
-  const path = useVercelRelay ? '/internal/media/relay' : '/internal/media';
-  return request<{ mediaId: string }>(path, {
-    method: 'POST',
-    body,
-  });
+  const init = { method: 'POST', body };
+  if (useVercelRelay) {
+    try {
+      return await request<{ mediaId: string }>('/internal/media/relay', init);
+    } catch (error) {
+      if (!(error instanceof ApiClientError) || error.status !== 404) {
+        throw error;
+      }
+    }
+  }
+  return request<{ mediaId: string }>('/internal/media', init);
 }
 
 /** Returns internal media. */
