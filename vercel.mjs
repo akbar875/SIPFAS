@@ -1,7 +1,6 @@
 const configuredOrigin = process.env.SIPFAS_API_ORIGIN?.trim();
 const productionHost = 'sipfas.vercel.app';
 const productionApiOrigin = 'https://sipfas-api-production.up.railway.app';
-const apiPath = '^(/api/v1(?:/.*)?)$';
 let apiOrigin;
 
 if (configuredOrigin) {
@@ -29,6 +28,11 @@ export const config = {
       root: 'apps/web',
       framework: 'vite',
       outputDirectory: 'dist',
+      routes: [{
+        src: '^/api/v1(?:/.*)?$',
+        status: 503,
+        headers: { 'Cache-Control': 'no-store' },
+      }],
     },
     admin: {
       root: 'apps/admin',
@@ -47,19 +51,13 @@ export const config = {
       ],
     },
   },
-  routes: [
-    ...(apiOrigin ? [] : [{
-      src: apiPath,
-      has: [{ type: 'host', value: productionHost }],
-      headers: { 'Cache-Control': 'no-store' },
-      dest: `${productionApiOrigin}$1`,
-    }]),
+  rewrites: [
     {
-      src: apiPath,
-      headers: { 'Cache-Control': 'no-store' },
-      ...(apiOrigin ? { dest: `${apiOrigin}$1` } : { status: 503 }),
+      source: '/api/v1/:path*',
+      destination: `${apiOrigin ?? productionApiOrigin}/api/v1/:path*`,
+      ...(apiOrigin ? {} : { has: [{ type: 'host', value: productionHost }] }),
     },
-    { src: '^/admin(?:/.*)?$', destination: { service: 'admin' } },
-    { src: '^/.*$', destination: { service: 'web' } },
+    { source: '/admin/:path*', destination: { service: 'admin' } },
+    { source: '/:path*', destination: { service: 'web' } },
   ],
 };
