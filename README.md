@@ -124,6 +124,14 @@ origin HTTPS API Gateway sebagai `SIPFAS_API_ORIGIN` pada Vercel, lalu uji
 login ketiga peran dan unggah foto di lingkungan uji sebelum membuka akses
 publik.
 
+Pada Railway, set Dockerfile ke `infra/Dockerfile.api-gateway` dengan
+repositori sebagai direktori root. Set start command menjadi
+`sh /app/start-api-railway.sh` dan health check menjadi `/health/ready`.
+Isi `SIPFAS_IDENTITIES_JSON`, `SIPFAS_FIELD_RESOURCES_JSON`, dan
+`SIPFAS_DATABASE_CA_PEM` melalui variabel layanan. Start command menulis
+isinya ke file privat sementara sebelum API dimulai. Simpan kredensial dan
+kunci produksi sebagai variabel tertutup. Atur port publik ke port API.
+
 ## Menjalankan aplikasi
 
 ```text

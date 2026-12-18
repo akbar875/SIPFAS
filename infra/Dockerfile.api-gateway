@@ -48,6 +48,7 @@ COPY --from=build /workspace/apps/notification-service ./apps/notification-servi
 COPY --from=build /workspace/apps/report-service ./apps/report-service
 COPY --from=build /workspace/apps/tracking-service ./apps/tracking-service
 COPY --from=build /workspace/apps/api-gateway ./apps/api-gateway
+COPY infra/start-api-railway.sh ./start-api-railway.sh
 
 USER node
 
