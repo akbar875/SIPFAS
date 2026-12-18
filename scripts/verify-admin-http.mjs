@@ -135,15 +135,16 @@ async function call(
     idempotencyKey = randomUUID(),
   } = {},
 ) {
+  const isMultipart = body instanceof FormData;
   const response = await fetch(`${base}/api/v1${path}`, {
     method,
     headers: {
-      'Content-Type': 'application/json',
+      ...(isMultipart ? {} : { 'Content-Type': 'application/json' }),
       Origin: origin,
       'Idempotency-Key': idempotencyKey,
       ...(cookie ? { Cookie: cookie } : {}),
     },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...(body ? { body: isMultipart ? body : JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(5000),
   });
   assert.equal(
@@ -607,17 +608,19 @@ try {
     'WORK_PROGRESS',
     'WORK_AFTER',
   ].entries()) {
+    const photoBody = new FormData();
+    photoBody.set('purpose', purpose);
+    photoBody.set(
+      'file',
+      new Blob([Buffer.from(image, 'base64')], { type: 'image/png' }),
+      `slot-${index + 1}.png`,
+    );
     const photo = (
       await call('/internal/media', {
         cookie: officer.cookie,
         method: 'POST',
         status: 201,
-        body: {
-          purpose,
-          mimeType: 'image/png',
-          fileName: `slot-${index + 1}.png`,
-          bytesBase64: image,
-        },
+        body: photoBody,
       })
     ).value;
     await call(

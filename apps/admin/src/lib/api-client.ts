@@ -143,7 +143,9 @@ async function request<T>(
       credentials: 'include',
       signal: controller.signal,
       headers: {
-        'Content-Type': 'application/json',
+        ...(init?.body instanceof FormData
+          ? {}
+          : { 'Content-Type': 'application/json' }),
         ...init?.headers,
       },
     });
@@ -748,7 +750,7 @@ export function startHandling(reportId: string) {
 }
 
 /** Uploads work media. */
-export async function uploadWorkMedia(
+export function uploadWorkMedia(
   file: File,
   phase: WorkEvidencePhase,
 ) {
@@ -758,14 +760,12 @@ export async function uploadWorkMedia(
       : phase === 'PROCESS'
         ? 'WORK_PROGRESS'
         : 'WORK_AFTER';
+  const body = new FormData();
+  body.set('purpose', purpose);
+  body.set('file', file);
   return request<{ mediaId: string }>('/internal/media', {
     method: 'POST',
-    body: JSON.stringify({
-      purpose,
-      mimeType: file.type,
-      fileName: file.name,
-      bytesBase64: await fileBase64(file),
-    }),
+    body,
   });
 }
 
@@ -821,23 +821,6 @@ export function reviewWorkResult(
       body: JSON.stringify({ decision, note }),
     },
   );
-}
-
-/** Encodes the selected file as Base64 for transmission to the API. */
-function fileBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    // Reject the upload preparation if the browser cannot read the file.
-    reader.onerror = () => reject(
-      new Error('File tidak dapat dibaca.'),
-    );
-    // Remove the data URL prefix before sending the Base64 content to the
-    // API.
-    reader.onload = () => resolve(
-      String(reader.result).split(',')[1] ?? '',
-    );
-    reader.readAsDataURL(file);
-  });
 }
 
 /** Returns audit log. */

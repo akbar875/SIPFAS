@@ -5,7 +5,10 @@ import {
   Param,
   Post,
   Req,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { AdminSessionService } from '@sipfas/identity-service';
 import {
@@ -98,9 +101,17 @@ export class InternalMediaController {
 
   /** Uploads internal media through its HTTP endpoint. */
   @Post()
+  @UseInterceptors(FileInterceptor('file', {
+    limits: { fileSize: 5 * 1024 * 1024 + 1, files: 1, fields: 1 },
+  }))
   async upload(
     @Req() request: Request,
     @Body() value: unknown,
+    @UploadedFile() file?: {
+      buffer: Buffer;
+      mimetype: string;
+      originalname: string;
+    },
   ) {
     const actor = internalActor(request, this.identity);
     if (actor.role !== 'OFFICER')
@@ -122,15 +133,17 @@ export class InternalMediaController {
       throw new ValidationError(
         'Tujuan media pekerjaan tidak valid.',
       );
-    const fileName = requiredBodyString(body, 'fileName');
+    const fileName = file?.originalname ??
+      requiredBodyString(body, 'fileName');
     const result = await this.media.execute(
       {
         purpose,
-        mimeType: requiredBodyString(body, 'mimeType'),
+        mimeType: file?.mimetype ?? requiredBodyString(body, 'mimeType'),
         originalExtension: fileName.includes('.')
           ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase()
           : '',
-        bytes: decodeBase64(requiredBodyString(body, 'bytesBase64')),
+        bytes: file?.buffer ??
+          decodeBase64(requiredBodyString(body, 'bytesBase64')),
       },
       actor.subject,
     );

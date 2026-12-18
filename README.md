@@ -46,15 +46,14 @@ Phase 1 yang sudah disiapkan:
 
 ## Deployment di Vercel
 
-Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.mjs](vercel.mjs)
+Impor repo dengan **Root Directory** `./` dan preset **Services**. [vercel.json](vercel.json)
 mendefinisikan service `web` di `/` dan `admin` di `/admin/`. Halaman login
 petugas dapat dibuka di `/admin/login`.
 
-Atur `SIPFAS_API_ORIGIN` di proyek Vercel ke origin HTTPS API Gateway SIPFAS
-yang sudah berjalan, lalu redeploy. Portal meneruskan `/api/v1/*` ke API
-tersebut melalui domain yang sama. Atur `WEB_ORIGIN` dan `ADMIN_ORIGIN` di
-backend ke origin portal Vercel. Gunakan akun internal yang terdaftar di
-backend. Tanpa origin API yang dikonfigurasi, endpoint tetap menjawab HTTP 503.
+Konfigurasi produksi meneruskan `/api/v1/*` dari `sipfas.vercel.app` ke
+origin API Gateway di Railway. Jika backend pindah, ubah URL tujuan di
+`vercel.json` lalu redeploy. Atur `WEB_ORIGIN` dan `ADMIN_ORIGIN` di backend
+ke origin portal Vercel. Gunakan akun internal yang terdaftar di backend.
 
 ### Pilot dengan backend di VM gratis
 
@@ -81,7 +80,7 @@ PostGIS. Port PostgreSQL dan API Gateway berada di jaringan Docker privat.
    pilot up -d --build --wait api frontend
    ```
 
-3. Pasang origin HTTPS VM sebagai `SIPFAS_API_ORIGIN` di Vercel. Di lingkungan
+3. Pasang origin HTTPS VM sebagai tujuan API di `vercel.json`. Di lingkungan
    uji, periksa login dan alur laporan dari portal hingga lampiran bisa dibaca
    kembali. Uji juga foto mendekati batas 5 MB melalui domain Vercel.
    Selesaikan persetujuan katalog, cakupan, dan uji rilis sebelum membuka
@@ -120,7 +119,7 @@ yang bisa ditulis oleh pengguna kontainer.
 
 Aktifkan `MEDIA_STORAGE=postgres` untuk menyimpan foto baru bersama data
 laporan. Cadangkan database dan pantau batas penyimpanan paket Free. Pasang
-origin HTTPS API Gateway sebagai `SIPFAS_API_ORIGIN` pada Vercel, lalu uji
+origin HTTPS API Gateway sebagai tujuan API di `vercel.json`, lalu uji
 login ketiga peran dan unggah foto di lingkungan uji sebelum membuka akses
 publik.
 
