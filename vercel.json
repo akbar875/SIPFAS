@@ -22,7 +22,9 @@
       ]
     },
     "uploads": {
-      "root": "apps/upload-relay"
+      "root": "apps/upload-relay",
+      "framework": "express",
+      "entrypoint": "index.js"
     },
     "admin": {
       "root": "apps/admin",
@@ -43,7 +45,7 @@
   "routes": [
     {
       "src": "^/api/v1/internal/media/relay$",
-      "destination": { "service": "uploads", "path": "/api/relay" }
+      "destination": { "service": "uploads" }
     },
     { "src": "^/admin(?:/.*)?$", "destination": { "service": "admin" } },
     { "src": "^/.*$", "destination": { "service": "web" } }

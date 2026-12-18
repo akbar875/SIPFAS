@@ -1,5 +1,6 @@
 {
   "name": "sipfas-upload-relay",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": { "express": "5.2.1" }
 }
