@@ -3,7 +3,7 @@ import {
   expect,
   it,
 } from 'vitest';
-import ExcelJS from 'exceljs';
+import { strFromU8, unzipSync } from 'fflate';
 import {
   createRecapExport,
 } from '../src/features/dashboard/recap-export';
@@ -26,20 +26,21 @@ describe('recap document exports', () => {
       'text-only category values',
     async () => {
       const blob = await createRecapExport(data, period, 'xlsx');
-      const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.load(await blob.arrayBuffer());
-      const sheet = workbook.getWorksheet('Rekap laporan')!;
-      expect(sheet.getCell('B2').value).toBe(
-        '2026-11-01 sampai 2026-11-16',
-      );
-      expect(sheet.getCell('B3').value).toBe(5);
-      expect(sheet.getCell('A8').value).toBe(
-        data.categories[0]!.categoryId,
-      );
-      expect(sheet.getCell('A8').type).toBe(
-        ExcelJS.ValueType.String,
-      );
-      expect(sheet.getCell('B8').value).toBe(5);
+      const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+      const workbook = strFromU8(entries['xl/workbook.xml']!);
+      const sheet = strFromU8(entries['xl/worksheets/sheet1.xml']!);
+      const strings = strFromU8(entries['xl/sharedStrings.xml']!);
+      const entriesByIndex = [...strings.matchAll(/<si><t>(.*?)<\/t><\/si>/g)];
+      const dateCell = /<c r="B2"[^>]*t="s"><v>(\d+)<\/v><\/c>/.exec(sheet);
+      const categoryCell = /<c r="A8"[^>]*t="s"><v>(\d+)<\/v><\/c>/.exec(sheet);
+      expect(workbook).toContain('name="Rekap laporan"');
+      expect(entriesByIndex[Number(dateCell?.[1])]?.[1])
+        .toBe('2026-11-01 sampai 2026-11-16');
+      expect(entriesByIndex[Number(categoryCell?.[1])]?.[1])
+        .toBe(data.categories[0]!.categoryId);
+      expect(sheet).toMatch(/<c r="B3" s="\d+"><v>5<\/v><\/c>/);
+      expect(sheet).toMatch(/<c r="B8" s="\d+"><v>5<\/v><\/c>/);
+      expect(sheet).not.toMatch(/<f[\s>]/);
     },
   );
 
