@@ -32,35 +32,29 @@ export async function createRecapExport(
 ): Promise<Blob> {
   const rows = recapRows(data, period);
   if (format === 'xlsx') {
-    const { default: ExcelJS } = await import('exceljs');
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'SIPFAS';
-    const sheet = workbook.addWorksheet('Rekap laporan');
-    sheet.columns = [
-      { key: 'label', width: 52 },
-      { key: 'value', width: 44 },
-    ];
-    sheet.addRow(['SIPFAS - Rekap laporan']);
-    sheet.mergeCells('A1:B1');
-    sheet.addRows(rows);
-    for (const rowIndex of [1, 7]) {
-      const row = sheet.getRow(rowIndex);
-      row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      row.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FF123F70' },
-      };
-    }
-    sheet.eachRow((row) => {
-      row.alignment = { vertical: 'top', wrapText: true };
-    });
-    sheet.views = [{ state: 'frozen', ySplit: 1 }];
-    const buffer = await workbook.xlsx.writeBuffer();
-    return new Blob([new Uint8Array(buffer).buffer], {
-      type:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
+    const { default: writeExcelFile } = await import('write-excel-file/browser');
+    const { meta } = await import('write-excel-file/features');
+    const header = {
+      fontWeight: 'bold',
+      textColor: '#ffffff',
+      backgroundColor: '#123f70',
+    } as const;
+    const title = { value: 'SIPFAS - Rekap laporan', span: 2, ...header };
+    const cells = rows.map((row, index) => row.map((value) => ({
+      value,
+      alignVertical: 'top' as const,
+      wrap: true,
+      ...(index === 5 ? header : {}),
+    })));
+    return writeExcelFile(
+      [[title], ...cells],
+      {
+        sheet: 'Rekap laporan',
+        columns: [{ width: 52 }, { width: 44 }],
+        stickyRowsCount: 1,
+      },
+      { features: [meta({ creator: 'SIPFAS' })] },
+    ).toBlob();
   }
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });

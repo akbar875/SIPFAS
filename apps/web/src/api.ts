@@ -121,7 +121,9 @@ async function request<T>(
     ...init,
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(init?.body instanceof FormData
+        ? {}
+        : { 'Content-Type': 'application/json' }),
       ...init?.headers,
     },
   });
@@ -167,6 +169,18 @@ export function createPublicReport(input: CreateReportInput) {
 
 /** Uploads public media. */
 export async function uploadPublicMedia(file: File) {
+  if (
+    window.location.origin === 'https://sipfas.vercel.app' &&
+    apiBaseUrl === '/api/v1' &&
+    file.size <= 4_400_000
+  ) {
+    const body = new FormData();
+    body.set('file', file);
+    return request<{ mediaId: string }>('/public/media/relay', {
+      method: 'POST',
+      body,
+    });
+  }
   const bytes = new Uint8Array(await file.arrayBuffer());
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 0x8000)

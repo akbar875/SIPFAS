@@ -11,18 +11,30 @@ function failure(response, status, code, message) {
   return response.status(status).json({ error: { code, message } });
 }
 
-/** Sends a same-origin officer photo to the API for validation and storage. */
-async function relayPhoto(request, response) {
+/** Collects a multipart body within the Vercel upload limit. */
+async function readUpload(request) {
+  const chunks = [];
+  let byteLength = 0;
+  for await (const chunk of request) {
+    byteLength += chunk.byteLength;
+    if (byteLength > maxBodyBytes) return null;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, byteLength);
+}
+
+/** Sends a resident or officer photo to the corresponding gateway endpoint. */
+async function relayPhoto(request, response, isPublic) {
   response.set('Cache-Control', 'no-store');
   const origin = request.get('origin');
   if (origin !== portalOrigin || request.get('sec-fetch-site') === 'cross-site') {
     return failure(response, 403, 'ACCESS_FORBIDDEN', 'Asal tidak diizinkan.');
   }
-  const session = request.get('cookie')
+  const session = isPublic ? undefined : request.get('cookie')
     ?.split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith('sipfas_admin_session='));
-  if (!session) {
+  if (!isPublic && !session) {
     return failure(response, 401, 'AUTHENTICATION_REQUIRED', 'Masuk kembali.');
   }
   const contentType = request.get('content-type');
@@ -30,19 +42,35 @@ async function relayPhoto(request, response) {
     return failure(response, 415, 'VALIDATION_ERROR', 'Format tidak valid.');
   }
   try {
-    const chunks = [];
-    let byteLength = 0;
-    for await (const chunk of request) {
-      byteLength += chunk.byteLength;
-      if (byteLength > maxBodyBytes) {
-        return failure(response, 413, 'VALIDATION_ERROR', 'Foto terlalu besar.');
-      }
-      chunks.push(chunk);
+    const binary = await readUpload(request);
+    if (!binary) {
+      return failure(response, 413, 'VALIDATION_ERROR', 'Foto terlalu besar.');
     }
-    const upstream = await fetch(`${gatewayOrigin}/api/v1/internal/media`, {
+    const headers = { 'Content-Type': contentType, Origin: origin };
+    let body = binary;
+    if (isPublic) {
+      const form = await new Response(binary, { headers }).formData()
+        .catch(() => null);
+      const files = form?.getAll('file') ?? [];
+      if (files.length !== 1 || !(files[0] instanceof File)) {
+        return failure(response, 400, 'VALIDATION_ERROR', 'Pilih satu foto.');
+      }
+      const [file] = files;
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify({
+        purpose: 'REPORT_INITIAL',
+        mimeType: file.type,
+        fileName: file.name,
+        bytesBase64: Buffer.from(await file.arrayBuffer()).toString('base64'),
+      });
+    } else {
+      headers.Cookie = session;
+    }
+    const audience = isPublic ? 'public' : 'internal';
+    const upstream = await fetch(`${gatewayOrigin}/api/v1/${audience}/media`, {
       method: 'POST',
-      headers: { 'Content-Type': contentType, Cookie: session, Origin: origin },
-      body: Buffer.concat(chunks, byteLength),
+      headers,
+      body,
       redirect: 'error',
       signal: AbortSignal.timeout(40_000),
     });
@@ -53,6 +81,17 @@ async function relayPhoto(request, response) {
   }
 }
 
-app.post('/api/v1/internal/media/relay', relayPhoto);
+/** Relays an officer upload with the officer's existing session. */
+function relayOfficerPhoto(request, response) {
+  return relayPhoto(request, response, false);
+}
+
+/** Relays an anonymous photo for a resident's new report. */
+function relayPublicPhoto(request, response) {
+  return relayPhoto(request, response, true);
+}
+
+app.post('/api/v1/internal/media/relay', relayOfficerPhoto);
+app.post('/api/v1/public/media/relay', relayPublicPhoto);
 
 export default app;

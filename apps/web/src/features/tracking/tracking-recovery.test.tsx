@@ -135,7 +135,7 @@ describe('contact recovery opens the report', () => {
       expect(screen.getByText(report.address!)).toBeTruthy();
       expect(open).toHaveBeenCalledWith({ channel, contact });
       expect(send).not.toHaveBeenCalled();
-      expect(scroll).toHaveBeenCalled();
+      await waitFor(() => expect(scroll).toHaveBeenCalled());
       delete (Element.prototype as Partial<Element>).scrollIntoView;
     },
   );
