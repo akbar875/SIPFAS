@@ -28,10 +28,14 @@ export const config = {
       root: 'apps/web',
       framework: 'vite',
       outputDirectory: 'dist',
-      routes: [{
-        src: '^/api/v1(?:/.*)?$',
-        status: 503,
-        headers: { 'Cache-Control': 'no-store' },
+      rewrites: [{
+        source: '/api/v1/:path*',
+        destination: `${apiOrigin ?? productionApiOrigin}/api/v1/:path*`,
+        ...(apiOrigin ? {} : { has: [{ type: 'host', value: productionHost }] }),
+      }],
+      headers: [{
+        source: '/api/v1/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
       }],
     },
     admin: {
@@ -51,13 +55,8 @@ export const config = {
       ],
     },
   },
-  rewrites: [
-    {
-      source: '/api/v1/:path*',
-      destination: `${apiOrigin ?? productionApiOrigin}/api/v1/:path*`,
-      ...(apiOrigin ? {} : { has: [{ type: 'host', value: productionHost }] }),
-    },
-    { source: '/admin/:path*', destination: { service: 'admin' } },
-    { source: '/:path*', destination: { service: 'web' } },
+  routes: [
+    { src: '^/admin(?:/.*)?$', destination: { service: 'admin' } },
+    { src: '^/.*$', destination: { service: 'web' } },
   ],
 };
