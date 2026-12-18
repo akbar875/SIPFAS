@@ -1,10 +1,13 @@
 const configuredOrigin = process.env.SIPFAS_API_ORIGIN?.trim();
+const productionHost = 'sipfas.vercel.app';
+const productionApiOrigin = 'https://sipfas-api-production.up.railway.app';
+const apiPath = '^(/api/v1(?:/.*)?)$';
 let apiOrigin;
 
 if (configuredOrigin) {
   const url = new URL(configuredOrigin);
   const frontendHosts = [
-    'sipfas.vercel.app',
+    productionHost,
     process.env.VERCEL_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL,
   ];
@@ -45,8 +48,14 @@ export const config = {
     },
   },
   routes: [
+    ...(apiOrigin ? [] : [{
+      src: apiPath,
+      has: [{ type: 'host', value: productionHost }],
+      headers: { 'Cache-Control': 'no-store' },
+      dest: `${productionApiOrigin}$1`,
+    }]),
     {
-      src: '^(/api/v1(?:/.*)?)$',
+      src: apiPath,
       headers: { 'Cache-Control': 'no-store' },
       ...(apiOrigin ? { dest: `${apiOrigin}$1` } : { status: 503 }),
     },
