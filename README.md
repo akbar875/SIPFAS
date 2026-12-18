@@ -52,7 +52,10 @@ petugas dapat dibuka di `/admin/login`.
 
 Konfigurasi produksi meneruskan `/api/v1/*` dari `sipfas.vercel.app` ke
 origin API Gateway di Railway. Jika backend pindah, ubah URL tujuan di
-`vercel.json` lalu redeploy. Atur `WEB_ORIGIN` dan `ADMIN_ORIGIN` di backend
+`vercel.json` dan `apps/web/api/v1/internal/media/relay.mjs`, lalu redeploy.
+Unggahan multipart petugas hingga 4,4 MB memakai fungsi Vercel yang
+meneruskan sesi dan foto ke API Gateway untuk validasi dan penyimpanan.
+Atur `WEB_ORIGIN` dan `ADMIN_ORIGIN` di backend
 ke origin portal Vercel. Gunakan akun internal yang terdaftar di backend.
 
 ### Pilot dengan backend di VM gratis

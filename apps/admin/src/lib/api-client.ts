@@ -122,6 +122,7 @@ async function request<T>(
   init?: RequestInit,
 ): Promise<T> {
   const controller = new AbortController();
+  const isMultipart = init?.body instanceof FormData;
   const externalSignal = init?.signal;
   /** Forwards a cancellation from the caller to the request. */
   const abortFromCaller = () => controller.abort();
@@ -135,7 +136,7 @@ async function request<T>(
   }
   const timeoutId = window.setTimeout(
     () => controller.abort(),
-    8000,
+    isMultipart ? 60_000 : 8_000,
   );
   try {
     const response = await fetch(`${apiBaseUrl}${path}`, {
@@ -143,9 +144,7 @@ async function request<T>(
       credentials: 'include',
       signal: controller.signal,
       headers: {
-        ...(init?.body instanceof FormData
-          ? {}
-          : { 'Content-Type': 'application/json' }),
+        ...(isMultipart ? {} : { 'Content-Type': 'application/json' }),
         ...init?.headers,
       },
     });
@@ -763,7 +762,12 @@ export function uploadWorkMedia(
   const body = new FormData();
   body.set('purpose', purpose);
   body.set('file', file);
-  return request<{ mediaId: string }>('/internal/media', {
+  const useVercelRelay =
+    window.location.origin === 'https://sipfas.vercel.app' &&
+    apiBaseUrl === '/api/v1' &&
+    file.size <= 4_400_000;
+  const path = useVercelRelay ? '/internal/media/relay' : '/internal/media';
+  return request<{ mediaId: string }>(path, {
     method: 'POST',
     body,
   });

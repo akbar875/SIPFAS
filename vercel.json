@@ -6,6 +6,7 @@
       "framework": "vite",
       "outputDirectory": "dist",
       "routes": [
+        { "handle": "filesystem" },
         {
           "src": "^(/api/v1(?:/.*)?)$",
           "has": [{ "type": "host", "value": "sipfas.vercel.app" }],
@@ -17,8 +18,7 @@
           "src": "^/api/v1(?:/.*)?$",
           "status": 503,
           "headers": { "Cache-Control": "no-store" }
-        },
-        { "handle": "filesystem" }
+        }
       ]
     },
     "admin": {
