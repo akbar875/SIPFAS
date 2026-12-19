@@ -1,4 +1,50 @@
-# SIPFAS
+# SIPFAS — Sistem Pengaduan Fasilitas Umum Kota Depok
+
+SIPFAS adalah aplikasi web untuk melaporkan kerusakan fasilitas umum di Kota Depok,
+seperti jalan, jembatan, drainase, taman, rambu, dan lampu lalu lintas. Warga dapat
+mengirim laporan tanpa membuat akun dan memantau penanganannya dengan kode tracking.
+Admin Pemerintah, Supervisor, dan Petugas Lapangan menggunakan portal internal untuk
+memverifikasi laporan, mengelola penugasan, dan memperbarui progres sesuai peran.
+
+## Akses web
+
+| Portal | Tautan | Kegunaan |
+| --- | --- | --- |
+| Portal warga | [sipfas.vercel.app](https://sipfas.vercel.app/) | Membuat dan melacak laporan tanpa login. |
+| Portal petugas | [sipfas.vercel.app/admin/login](https://sipfas.vercel.app/admin/login) | Masuk dengan akun internal untuk menangani laporan. |
+
+## Cara melapor
+
+1. Buka portal warga dan pilih **Buat laporan**.
+2. Isi nama lengkap, nomor telepon atau WhatsApp, dan email. Setujui penggunaan data kontak untuk komunikasi terkait laporan.
+3. Pilih kategori fasilitas yang rusak. Gunakan **Kategori lainnya** jika jenis fasilitas belum tersedia.
+4. Unggah 1–5 foto kondisi dalam format JPG, PNG, atau WebP.
+5. Tentukan lokasi pada peta, isi alamat, dan tambahkan detail lokasi seperti patokan terdekat.
+6. Jelaskan kerusakan dan dampaknya dalam 10–500 karakter. Periksa kembali isian, lalu pilih **Kirim laporan**.
+7. Simpan **nomor laporan** sebagai referensi dan **kode tracking** untuk mengakses perkembangan laporan.
+
+Untuk memantau penanganan, buka kembali portal warga, pilih **Cek laporan**, lalu
+masukkan **kode tracking**. Halaman pelacakan menampilkan status, riwayat perkembangan,
+dan informasi penanganan yang sudah tersedia. Simpan kode tracking secara pribadi
+karena kode tersebut memberikan akses ke detail laporan.
+
+## Tech stack
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Portal warga dan petugas | React 19, TypeScript, dan Vite |
+| Peta dan lokasi | MapLibre GL dan OpenStreetMap |
+| API | Node.js 22 dan NestJS 11 dengan Express |
+| Penyimpanan data | PostgreSQL, PostGIS, dan TypeORM |
+| Deployment | Vercel untuk portal web dan relay unggahan, Railway untuk API Gateway, serta Docker Compose untuk lingkungan lokal dan pilot |
+| Pengembangan dan pengujian | npm Workspaces, ESLint, Vitest, dan GitHub Actions |
+
+Repositori ini menggunakan monorepo. [`apps/web`](apps/web) berisi portal warga,
+[`apps/admin`](apps/admin) berisi portal petugas, dan [`apps/api-gateway`](apps/api-gateway)
+menyediakan API bersama di `/api/v1`. Tipe data dan kontrak event bersama berada di
+[`packages/`](packages/), sedangkan konfigurasi deployment berada di [`infra/`](infra/).
+
+## Catatan pemeliharaan
 
 Inspeksi dashboard 16 November 2026 mencakup pembetulan metrik petugas, analitik sesuai
 scope, penyaringan notifikasi, dan ekspor rekap PDF/XLSX selain CSV. Hasil pengujian serta
@@ -24,16 +70,7 @@ Paket deployment HTTPS tersedia di `infra/compose.pilot.yaml`; langkah konfigura
 migrasi dan UAT ada di panduan pilot. Pemeriksaan domain staging tersedia melalui
 `node scripts/verify-staging.mjs https://DOMAIN_PILOT`.
 
-SIPFAS saat ini memiliki dua aplikasi React/Vite yang terpisah dan backend bersama:
-
-- `apps/web` adalah portal publik untuk masyarakat membuat laporan tanpa login.
-- `apps/admin` adalah portal internal terpisah untuk Admin Pemerintah, Supervisor, dan Petugas Lapangan. Semua actor internal login di portal ini.
-- `apps/api-gateway` sebagai pintu masuk API kedua frontend.
-
-- `dist/` adalah baseline UI statis yang sudah ada dan tetap dipertahankan.
-- `apps/`, `packages/`, dan `infra/` adalah fondasi vertical slice PRD.
-
-Phase 1 yang sudah disiapkan:
+### Komponen backend
 
 - API Gateway NestJS dengan `/api/v1`, request ID, security headers, health check, dan safe error contract.
 - Admin session boundary dengan cookie HttpOnly terpisah dan Admin-only authorization.
@@ -135,23 +172,22 @@ Isi `SIPFAS_IDENTITIES_JSON`, `SIPFAS_FIELD_RESOURCES_JSON`, dan
 isinya ke file privat sementara sebelum API dimulai. Simpan kredensial dan
 kunci produksi sebagai variabel tertutup. Atur port publik ke port API.
 
-## Menjalankan aplikasi
+## Menjalankan aplikasi secara lokal
 
-```text
-npm install
+Siapkan Node.js 22 dan npm, lalu jalankan perintah berikut dari root repositori.
+
+```sh
+npm ci
 npm run dev
 ```
 
 Perintah `npm run dev` membangun package backend yang dibutuhkan lalu menjalankan tiga proses bersama-sama.
 Jika SIPFAS sudah berjalan pada port 3000–3002, perintah kedua hanya menampilkan alamat aplikasi dan berhenti tanpa membuat server duplikat. Setelah mengubah kode backend, hentikan terminal server yang lama dengan `Ctrl+C` sebelum menjalankannya lagi.
 
-Local development berjalan sebagai tiga boundary terpisah:
-
-- Public web: `http://localhost:3002/`
-- Internal portal: `http://localhost:3001/admin/`
-- Dari public web, link `Login petugas` memakai `/admin/login` dan diteruskan ke portal internal di port 3001.
-- Jika hanya ingin memakai satu alamat frontend, buka `http://localhost:3002/admin/login`; alamat ini diteruskan ke portal internal.
-- API Gateway: `http://localhost:3000/api/v1` — port 3000 bukan halaman web/UI.
+- Portal warga tersedia di [localhost:3002](http://localhost:3002/).
+- Portal petugas tersedia di [localhost:3001/admin/login](http://localhost:3001/admin/login).
+- Menu **Login petugas** pada portal warga meneruskan pengguna ke portal internal.
+- API Gateway berjalan di `http://localhost:3000/api/v1`.
 
 Untuk membuat akun demo, jalankan `npm run build` lalu
 `node scripts/create-demo-staff.mjs instansi`. Ini membuat 10 petugas per
